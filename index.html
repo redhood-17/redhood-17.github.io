@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi Redhood</title>
+<meta name="claude:search" content="Halaman beranda gelap berisi kartu-kartu aplikasi dan game sederhana untuk HP: aplikasi mewarnai kendaraan dan game sepak bola adu penalti. Tiap kartu punya tangkapan layar, keterangan singkat dan tombol Buka. Mirip etalase atau portofolio aplikasi.">
+<style>:root{color-scheme:dark}</style>
+<meta name="description" content="Kumpulan aplikasi dan game sederhana buatan Redhood yang bisa langsung dimainkan di HP.">
+<meta name="theme-color" content="#16181d">
+<style>
+  :root{
+    --bg:#16181d; --card:#20232b; --line:#2e323c; --text:#f3f1ec; --muted:#a3a7b1;
+    --red:#e5483b; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100vh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .logo{
+    width:48px;height:48px;border-radius:14px;background:var(--red);
+    display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;flex:none;
+  }
+  h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+  .lead{color:var(--muted);font-size:16px;line-height:1.5;margin:6px 0 28px}
+  .count{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .card{
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .card:hover{transform:translateY(-3px);border-color:#4a4f5c}
+  .card:active{transform:scale(.98)}
+  .shot{aspect-ratio:4/3;width:100%;object-fit:cover;object-position:top;display:block;background:#0f1115}
+  .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .tag{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  h2{font-size:20px;font-weight:800}
+  .desc{color:var(--muted);font-size:15px;line-height:1.45;flex:1}
+  .btn{
+    margin-top:10px;align-self:flex-start;background:var(--red);color:#fff;font-weight:800;
+    font-size:15px;padding:10px 18px;border-radius:999px;
+  }
+  footer{margin-top:40px;color:var(--muted);font-size:13px;text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">R</div>
+    <h1>Aplikasi Redhood</h1>
+  </header>
+  <p class="lead">Aplikasi dan game sederhana yang bisa langsung dimainkan di HP. Tanpa instal, tanpa login. Ketuk salah satu untuk mulai.</p>
+
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid"></main>
+
+  <footer>Dibuat oleh <a href="https://github.com/redhood-17">redhood-17</a></footer>
+</div>
+
+<script>
+  // Untuk menambah aplikasi baru, cukup tambah satu baris di daftar ini.
+  const APPS = [
+    {
+      nama: "Hafiz Belajar Mewarnai",
+      jenis: "Mewarnai",
+      ket: "Mewarnai 61 gambar kendaraan: mobil, truk, kereta, pesawat, kapal, sampai roket. Bisa pakai isi warna atau kuas.",
+      link: "https://redhood-17.github.io/hafiz-mewarnai/",
+      gambar: "img/mewarnai.jpg"
+    },
+    {
+      nama: "Adu Penalti",
+      jenis: "Game sepak bola",
+      ket: "Game sepak bola 3D: adu penalti melawan CPU dan tendangan bebas. Geser bola ke gawang, bisa melengkung.",
+      link: "https://redhood-17.github.io/adu-penalti/",
+      gambar: "img/penalti.jpg"
+    }
+  ];
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  document.getElementById("grid").innerHTML = APPS.map(a => `
+    <a class="card" href="${esc(a.link)}">
+      <img class="shot" src="${esc(a.gambar)}" alt="Tampilan ${esc(a.nama)}" loading="lazy">
+      <div class="body">
+        <span class="tag">${esc(a.jenis)}</span>
+        <h2>${esc(a.nama)}</h2>
+        <p class="desc">${esc(a.ket)}</p>
+        <span class="btn">Buka</span>
+      </div>
+    </a>`).join("");
+  document.getElementById("count").textContent = APPS.length + " aplikasi";
+</script>
+</body>
+</html>
