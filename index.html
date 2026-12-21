@@ -4,117 +4,229 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Redhood</title>
-<meta name="claude:search" content="Halaman beranda gelap berisi kartu-kartu aplikasi dan game sederhana yang bisa dimainkan lewat web di HP maupun laptop: kelompok Game Abang Hafiz berisi aplikasi mewarnai dan game belajar anak (berhitung, huruf, kereta, warna, bentuk, parkiran), serta kelompok Game Ayah berisi game sepak bola adu penalti. Tiap kartu punya tangkapan layar, keterangan singkat dan tombol Buka. Mirip etalase atau portofolio aplikasi.">
-<style>:root{color-scheme:dark}</style>
-<meta name="description" content="Kumpulan aplikasi dan game sederhana buatan Redhood yang bisa dimainkan lewat web di HP maupun laptop.">
-<meta name="theme-color" content="#16181d">
+<meta name="claude:search" content="Halaman beranda bergambar untuk memilih game web. Bagian atas, Game Abang Hafiz, berupa langit siang dengan pesawat merah menarik spanduk dan kartu game berbentuk truk di jalan layang merah: mewarnai, berhitung, huruf, kereta, warna, bentuk, dan parkiran. Digulir ke bawah, hari menjadi senja lalu masuk stadion malam, Game Ayah, berisi game sepak bola adu penalti di layar besar. Mirip etalase game anak.">
+<meta name="description" content="Kumpulan game sederhana buatan Redhood yang bisa dimainkan lewat web di HP maupun laptop.">
+<meta name="theme-color" content="#35aef5">
 <style>
-  :root{
-    --bg:#16181d; --card:#20232b; --line:#2e323c; --text:#f3f1ec; --muted:#a3a7b1;
-    --red:#e5483b; --radius:18px;
-  }
-  *{box-sizing:border-box;margin:0}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
-    min-height:100vh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  }
-  .wrap{max-width:880px;margin:0 auto;padding:40px 20px 56px}
-  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
-  .logo{
-    width:48px;height:48px;border-radius:14px;background:var(--red);
-    display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;flex:none;
-  }
-  h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
-  .lead{color:var(--muted);font-size:16px;line-height:1.5;margin:6px 0 28px}
-  section+section{margin-top:40px}
-  .judul{font-size:22px;font-weight:800;margin-bottom:14px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-  .card{
-    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
-    border-radius:var(--radius);overflow:hidden;text-decoration:none;color:inherit;
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .card:hover{transform:translateY(-3px);border-color:#4a4f5c}
-  .card:active{transform:scale(.98)}
-  .shot{aspect-ratio:4/3;width:100%;object-fit:cover;object-position:top;display:block;background:#0f1115}
-  .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .tag{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-  h3{font-size:20px;font-weight:800}
-  .desc{color:var(--muted);font-size:15px;line-height:1.45;flex:1}
-  .btn{
-    margin-top:10px;align-self:flex-start;background:var(--red);color:#fff;font-weight:800;
-    font-size:15px;padding:10px 18px;border-radius:999px;
-  }
-  footer{margin-top:40px;color:var(--muted);font-size:13px;text-align:center}
-  footer a{color:var(--muted)}
+  /* Suasana: siang di atas, senja di tengah, stadion malam di bawah. Merah = warna Hafiz. */
+  @font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(font/baloo2-800.woff2) format("woff2")}
+  @font-face{font-family:Doto;font-weight:900;font-display:swap;src:url(font/doto-900.woff2) format("woff2")}
+  :root{color-scheme:light;--merah:#e5352b;--merah-tua:#a81d1a;--garis:#2c2f4a;--malam:#0a1026;
+    --huruf:"Baloo 2",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+    --tepi:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+  *{box-sizing:border-box;margin:0;min-width:0}
+  html{background:var(--malam);-webkit-text-size-adjust:100%}
+  body{font:800 18px/1.15 var(--huruf);color:var(--garis);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:22px}
+  .k{stroke:#2c2f4a;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo" aria-hidden="true">R</div>
-    <h1>Redhood</h1>
-  </header>
-  <p class="lead">Aplikasi dan game sederhana yang bisa dimainkan lewat web, di HP maupun laptop. Tanpa instal, tanpa login. Ketuk salah satu untuk mulai.</p>
 
-  <main id="daftar"></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v-pesawat" viewBox="0 0 100 100"><path d="M14 32L26 32 34 50H18Z" fill="#e5352b" class="k"/><path d="M16 50Q20 44 34 44H70Q90 46 90 56T70 66H34Q18 64 16 50Z" fill="#fff" class="k"/><path d="M42 56L28 80H40L62 58Z" fill="#e5352b" class="k"/><path d="M46 44L38 26H48L62 44Z" fill="#ff7a70" class="k"/><circle cx="36" cy="51" r="3" fill="#bff0ff" class="k"/><circle cx="47" cy="51" r="3" fill="#bff0ff" class="k"/><circle cx="58" cy="51" r="3" fill="#bff0ff" class="k"/><circle cx="70" cy="53" r="5" fill="#fff" class="k"/><circle cx="71.25" cy="53" r="2.5" fill="#2c2f4a" /><circle cx="79.5" cy="53" r="5" fill="#fff" class="k"/><circle cx="80.75" cy="53" r="2.5" fill="#2c2f4a" /><path d="M77 61q3 3.30 6 0" fill="none" class="k"/></symbol>
+  <symbol id="v-balon" viewBox="0 0 100 100"><path d="M50 10C24 10 20 34 26 46 30 56 40 60 42 66H58C60 60 70 56 74 46 80 34 76 10 50 10Z" fill="#ff4d5a" class="k"/><path d="M50 10C38 14 36 48 46 66H54C64 48 62 14 50 10Z" fill="#ffd93b" class="k"/><path d="M43 67L44 76M57 67L56 76" fill="none" class="k"/><rect x="40" y="75" width="20" height="14" rx="4" fill="#b9773a" class="k"/><circle cx="45" cy="38" r="6" fill="#fff" class="k"/><circle cx="46.5" cy="38" r="3" fill="#2c2f4a" /><circle cx="56.4" cy="38" r="6" fill="#fff" class="k"/><circle cx="57.9" cy="38" r="3" fill="#2c2f4a" /><path d="M45 49q5 5.5 10 0" fill="none" class="k"/></symbol>
+  <symbol id="v-heli" viewBox="0 0 100 100"><path d="M46 24V34" fill="none" stroke="#2c2f4a" stroke-width="5"/><rect x="12" y="19" width="68" height="6" rx="3" fill="#6b7094" class="k"/><path d="M58 46L88 40V52L58 58Z" fill="#ff9a3d" class="k"/><circle cx="88" cy="45" r="8" fill="none" stroke="#2c2f4a" stroke-width="3"/><ellipse cx="42" cy="50" rx="28" ry="19" fill="#ff9a3d" class="k"/><path d="M16 46Q22 32 38 32V50H15Z" fill="#bff0ff" class="k"/><path d="M20 76H62M30 68V76M52 68V76" fill="none" stroke="#2c2f4a" stroke-width="4" stroke-linecap="round"/><circle cx="23" cy="43" r="5" fill="#fff" class="k"/><circle cx="24.25" cy="43" r="2.5" fill="#2c2f4a" /><circle cx="32.5" cy="43" r="5" fill="#fff" class="k"/><circle cx="33.75" cy="43" r="2.5" fill="#2c2f4a" /><path d="M20 57q4 4.4 8 0" fill="none" class="k"/></symbol>
+  <symbol id="v-mobil" viewBox="0 0 100 100"><path d="M29 52Q33 32 46 32H57Q68 32 74 52Z" fill="#bff0ff" class="k"/><path d="M51 33V52" fill="none" class="k"/><path d="M14 56Q15 50 24 50H74Q87 51 88 63V72H14Z" fill="#ff4d5a" class="k"/><circle cx="31" cy="72" r="9" fill="#2c2f4a" /><circle cx="31" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="71" cy="72" r="9" fill="#2c2f4a" /><circle cx="71" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="66" cy="55" r="5.5" fill="#fff" class="k"/><circle cx="67.375" cy="55" r="2.75" fill="#2c2f4a" /><circle cx="76.45" cy="55" r="5.5" fill="#fff" class="k"/><circle cx="77.825" cy="55" r="2.75" fill="#2c2f4a" /><path d="M76.5 65q3.5 3.85 7 0" fill="none" class="k"/></symbol>
+  <symbol id="v-bus" viewBox="0 0 100 100"><rect x="10" y="32" width="80" height="40" rx="9" fill="#2fc07a" class="k"/><rect x="16" y="39" width="10" height="12" rx="3" fill="#bff0ff" class="k"/><rect x="29" y="39" width="10" height="12" rx="3" fill="#bff0ff" class="k"/><rect x="42" y="39" width="10" height="12" rx="3" fill="#bff0ff" class="k"/><rect x="55" y="39" width="10" height="12" rx="3" fill="#bff0ff" class="k"/><rect x="10" y="57" width="80" height="5" rx="0" fill="#fff" /><circle cx="27" cy="72" r="9" fill="#2c2f4a" /><circle cx="27" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="71" cy="72" r="9" fill="#2c2f4a" /><circle cx="71" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="72" cy="46" r="5.5" fill="#fff" class="k"/><circle cx="73.375" cy="46" r="2.75" fill="#2c2f4a" /><circle cx="82.45" cy="46" r="5.5" fill="#fff" class="k"/><circle cx="83.825" cy="46" r="2.75" fill="#2c2f4a" /><path d="M76.5 57q3.5 3.85 7 0" fill="none" class="k"/></symbol>
+  <symbol id="v-damkar" viewBox="0 0 100 100"><rect x="12" y="44" width="50" height="28" rx="4" fill="#f23c3c" class="k"/><path d="M62 38H76Q87 40 88 56V72H62Z" fill="#ff4646" class="k"/><path d="M14 38L64 26M14 32L64 20" fill="none" stroke="#e09a00" stroke-width="3.5" stroke-linecap="round"/><path d="M20 36v-6" fill="none" stroke="#e09a00" stroke-width="3"/><path d="M30 33.6v-6" fill="none" stroke="#e09a00" stroke-width="3"/><path d="M40 31.2v-6" fill="none" stroke="#e09a00" stroke-width="3"/><path d="M50 28.8v-6" fill="none" stroke="#e09a00" stroke-width="3"/><path d="M60 26.4v-6" fill="none" stroke="#e09a00" stroke-width="3"/><rect x="66" y="31" width="9" height="7" rx="3" fill="#4f9bff" class="k"/><rect x="18" y="52" width="16" height="12" rx="2" fill="#fff" class="k"/><rect x="38" y="52" width="16" height="12" rx="2" fill="#fff" class="k"/><circle cx="28" cy="72" r="9" fill="#2c2f4a" /><circle cx="28" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="73" cy="72" r="9" fill="#2c2f4a" /><circle cx="73" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="69" cy="50" r="5" fill="#fff" class="k"/><circle cx="70.25" cy="50" r="2.5" fill="#2c2f4a" /><circle cx="78.5" cy="50" r="5" fill="#fff" class="k"/><circle cx="79.75" cy="50" r="2.5" fill="#2c2f4a" /><path d="M79 61q3 3.30 6 0" fill="none" class="k"/></symbol>
+  <symbol id="v-polisi" viewBox="0 0 100 100"><rect x="42" y="24" width="8" height="7" rx="2" fill="#ff4d5a" class="k"/><rect x="50" y="24" width="8" height="7" rx="2" fill="#3f7bff" class="k"/><path d="M29 52Q33 32 46 32H57Q68 32 74 52Z" fill="#bff0ff" class="k"/><path d="M14 56Q15 50 24 50H74Q87 51 88 63V72H14Z" fill="#fff" class="k"/><path d="M36 51H60V71H36Z" fill="#3f7bff" /><path d="M48 54l2 5 5 .5-4 3.500 1 5-4-3-4 3 1-5-4-3.500 5-.5z" fill="#ffd93b" /><circle cx="27" cy="72" r="9" fill="#2c2f4a" /><circle cx="27" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="72" cy="72" r="9" fill="#2c2f4a" /><circle cx="72" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="67" cy="55" r="5.5" fill="#fff" class="k"/><circle cx="68.375" cy="55" r="2.75" fill="#2c2f4a" /><circle cx="77.45" cy="55" r="5.5" fill="#fff" class="k"/><circle cx="78.825" cy="55" r="2.75" fill="#2c2f4a" /><path d="M77.5 65q3.5 3.85 7 0" fill="none" class="k"/></symbol>
+  <symbol id="v-truk" viewBox="0 0 100 100"><path d="M10 40Q12 30 24 30H60V72H10Z" fill="#7bd34a" class="k"/><path d="M20 36V66M32 34V66M44 34V66" fill="none" stroke="#4c9b25" stroke-width="3.500" stroke-linecap="round"/><path d="M62 42H75Q87 44 88 58V72H62Z" fill="#ff9a3d" class="k"/><circle cx="28" cy="72" r="9" fill="#2c2f4a" /><circle cx="28" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="73" cy="72" r="9" fill="#2c2f4a" /><circle cx="73" cy="72" r="4.05" fill="#e8ebfa" /><circle cx="69" cy="53" r="5" fill="#fff" class="k"/><circle cx="70.25" cy="53" r="2.5" fill="#2c2f4a" /><circle cx="78.5" cy="53" r="5" fill="#fff" class="k"/><circle cx="79.75" cy="53" r="2.5" fill="#2c2f4a" /><path d="M79 63q3 3.30 6 0" fill="none" class="k"/></symbol>
+  <symbol id="v-traktor" viewBox="0 0 100 100"><rect x="28" y="26" width="26" height="28" rx="4" fill="#bff0ff" class="k"/><rect x="24" y="21" width="34" height="7" rx="3" fill="#ff4d5a" class="k"/><path d="M20 52H76Q84 52 84 62V70H20Z" fill="#ff4d5a" class="k"/><rect x="70" y="34" width="5" height="18" rx="2" fill="#6b7094" class="k"/><circle cx="32" cy="66" r="16" fill="#2c2f4a" /><circle cx="32" cy="66" r="7.2" fill="#e8ebfa" /><circle cx="75" cy="73" r="9" fill="#2c2f4a" /><circle cx="75" cy="73" r="4.05" fill="#e8ebfa" /><circle cx="62" cy="58" r="5" fill="#fff" class="k"/><circle cx="63.25" cy="58" r="2.5" fill="#2c2f4a" /><circle cx="71.5" cy="58" r="5" fill="#fff" class="k"/><circle cx="72.75" cy="58" r="2.5" fill="#2c2f4a" /><path d="M77.5 64q2.5 2.75 5 0" fill="none" class="k"/></symbol>
+  <symbol id="v-ekskavator" viewBox="0 0 100 100"><rect x="18" y="38" width="34" height="26" rx="6" fill="#ffc91f" class="k"/><rect x="24" y="43" width="16" height="13" rx="3" fill="#bff0ff" class="k"/><path d="M50 46L66 24 78 34" fill="none" stroke="#2c2f4a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 46L66 24 78 34" fill="none" stroke="#ffb200" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 36H86L84 52Q76 54 72 46Z" fill="#6b7094" class="k"/><rect x="14" y="66" width="48" height="15" rx="7.5" fill="#2c2f4a" /><circle cx="22" cy="73.5" r="4.5" fill="#e8ebfa" /><circle cx="32" cy="73.5" r="4.5" fill="#e8ebfa" /><circle cx="42" cy="73.5" r="4.5" fill="#e8ebfa" /><circle cx="54" cy="73.5" r="4.5" fill="#e8ebfa" /><circle cx="40" cy="50" r="5" fill="#fff" class="k"/><circle cx="41.25" cy="50" r="2.5" fill="#2c2f4a" /><circle cx="49.5" cy="50" r="5" fill="#fff" class="k"/><circle cx="50.75" cy="50" r="2.5" fill="#2c2f4a" /></symbol>
+  <symbol id="awan" viewBox="0 0 200 90"><path d="M30 84a26 26 0 0 1 2-52 40 40 0 0 1 74-12 30 30 0 0 1 46 18 24 24 0 0 1 16 46z" fill="#fff"/><path d="M8 66a26 26 0 0 0 22 18h138a24 24 0 0 0 22-17q-90 14-182-1z" fill="#d5ecfb"/></symbol>
+</svg>
 
+<style>
+  #hafiz{position:relative;overflow:clip;isolation:isolate;padding-top:env(safe-area-inset-top);
+    background:linear-gradient(#35aef5 0,#7fd0fb 34%,#c9ecf8 56%,#ffe3a8 72%,#ffb35e 84%,#ff8a4c 94%)}
+  .awan{position:absolute;z-index:-2;width:var(--l);left:var(--x);top:var(--y);aspect-ratio:200/90;animation:hanyut var(--t) ease-in-out infinite alternate}
+  @keyframes hanyut{to{transform:translateX(70px)}}
+  .merek{display:flex;align-items:center;gap:8px;padding:14px var(--tepi) 0;max-width:1080px;margin:auto;font-size:20px;color:#fff}
+  .merek i{width:32px;height:32px;border-radius:10px;background:var(--merah);display:grid;place-items:center;font-style:normal;line-height:1;padding-top:3px}
+  .merek h1{font-size:22px;line-height:1;padding-top:3px;text-shadow:0 2px 0 rgba(20,80,140,.35)}
+  /* pesawat menarik spanduk */
+  .terbang{display:flex;align-items:center;justify-content:center;padding:6px 0 18px;animation:apung 4s ease-in-out infinite}
+  @keyframes apung{50%{transform:translateY(-9px) rotate(-.8deg)}}
+  .spanduk{position:relative;background:var(--merah);color:#fff;font-size:clamp(22px,6.6vw,50px);line-height:1;
+    padding:.42em .7em .28em 1em;box-shadow:inset 0 -.16em 0 var(--merah-tua);
+    clip-path:polygon(0 0,100% 6%,100% 94%,0 100%,.5em 50%)}
+  .tali{flex:0 0 clamp(12px,3.4vw,38px);height:3px;background:var(--garis)}
+  .terbang svg{flex:none;width:clamp(96px,26vw,190px);aspect-ratio:1/.62;margin-left:-1.4%}
+</style>
+<section id="hafiz">
+  <div id="langit" aria-hidden="true"></div>
+  <div class="merek"><i aria-hidden="true">R</i><h1>Redhood</h1></div>
+  <div class="terbang">
+    <h2 class="spanduk">Game Abang Hafiz</h2><span class="tali"></span>
+    <svg viewBox="10 22 84 60" aria-hidden="true"><use href="#v-pesawat" width="100" height="100"/></svg>
+  </div>
+
+  <style>
+    /* jalan layang bertingkat; tiap kartu adalah truk */
+    .jalan{--sela:16px;--foto:clamp(112px,31vw,150px);position:relative;list-style:none;padding:0 var(--tepi);max-width:1080px;margin:auto;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px var(--sela)}
+    .jalan::before,.jalan::after{content:"";position:absolute;z-index:-1;top:150px;bottom:-190px;width:18px;background:linear-gradient(90deg,#fff 0 55%,#cfd6e6 55%)}
+    .jalan::before{left:25%}.jalan::after{right:25%}
+    .jalan li{position:relative;padding-bottom:21px}
+    .jalan li::after{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:0;height:24px;
+      background:linear-gradient(var(--garis) 0 4px,var(--merah) 4px 17px,var(--merah-tua) 17px)}
+    .truk{display:block;position:relative;padding-bottom:18px;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+    .bak{display:block;position:relative;border:4px solid var(--garis);border-radius:20px 26px 12px 12px;background:var(--w);overflow:hidden;animation:mesin 1.5s ease-in-out infinite;animation-delay:calc(var(--n)*-.37s)}
+    @keyframes mesin{50%{transform:translateY(-2.5px)}}
+    .foto{display:grid;place-items:center;height:var(--foto);padding:9px 10px 7px;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.55),transparent 66%)}
+    .foto img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+    .nama{display:block;background:#fff;border-top:4px solid var(--garis);text-align:center;font-size:clamp(17px,4.7vw,22px);line-height:1;padding:8px 4px 17px;white-space:nowrap}
+    .roda{position:absolute;bottom:-1px;width:36px;height:36px;border-radius:50%;
+      background:radial-gradient(circle,var(--garis) 0 11%,transparent 12%),conic-gradient(#e8ebfa 0 14%,#b9c0dc 14% 25%,#e8ebfa 25% 39%,#b9c0dc 39% 50%,#e8ebfa 50% 64%,#b9c0dc 64% 75%,#e8ebfa 75% 89%,#b9c0dc 89%) 50%/50% 50% no-repeat,var(--garis)}
+    .roda::before{content:"";position:absolute;inset:0;border-radius:50%;border:9px solid var(--garis)}
+    .roda:nth-of-type(1){left:15%}.roda:nth-of-type(2){right:15%}
+    .truk:hover{transform:translateX(5px)}
+    .truk:active{transform:translateX(9px) scale(.95)}
+    .truk:hover .roda,.truk:active .roda{animation:putar .5s linear infinite}
+    @keyframes putar{to{transform:rotate(1turn)}}
+    .siap li{opacity:0}
+    .siap li.muncul{opacity:1;animation:masuk .7s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d)}
+    @keyframes masuk{0%{opacity:0;transform:translateY(34px) scale(.8)}40%{opacity:1}100%{transform:none}}
+    @media(max-width:699px){.jalan li:first-child:nth-last-child(odd){grid-column:span 2}}
+    @media(min-width:700px){.jalan{--sela:22px;--foto:clamp(130px,17vw,190px);grid-template-columns:repeat(4,minmax(0,1fr));gap:34px var(--sela)}
+      .jalan li:first-child:nth-last-child(4n+3){grid-column:span 2}.nama{font-size:clamp(17px,2.4vw,25px)}}
+  </style>
+  <ul class="jalan" id="game-hafiz"></ul>
+
+  <style>
+    .senja{position:relative;height:clamp(300px,74vw,400px);margin-top:6px}
+    .senja>svg{position:absolute}
+    .bukit{left:0;bottom:0;width:100%;height:62%}
+    .surya{z-index:-2;width:150px;height:150px;border-radius:50%;background:#fff0a8;position:absolute;left:50%;margin-left:-75px;bottom:39%;box-shadow:0 0 0 22px rgba(255,240,168,.35),0 0 0 48px rgba(255,240,168,.18)}
+    .senja .balon{width:92px;height:92px;left:4%;top:14%;animation:apung 5s ease-in-out infinite}
+    .senja .heli{width:96px;height:96px;right:4%;top:4%;animation:apung 3.2s ease-in-out infinite}
+    .raya{position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(#7d86a6 0 5px,#4a5070 5px)}
+    .raya::before{content:"";position:absolute;left:0;right:0;top:36px;height:5px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 56px);opacity:.85}
+    .iring{position:absolute;left:0;bottom:7px;display:flex;gap:34px;width:max-content;animation:jalan 28s linear -11s infinite}
+    .iring svg{width:92px;height:92px;margin-bottom:-12px;flex:none}
+    @keyframes jalan{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+  </style>
+  <div class="senja" aria-hidden="true">
+    <div class="surya"></div>
+    <svg class="balon"><use href="#v-balon"/></svg>
+    <svg class="heli"><use href="#v-heli"/></svg>
+    <svg class="bukit" viewBox="0 0 400 200" preserveAspectRatio="none">
+      <path d="M0 74C50 14 100 20 150 62S240 26 290 34s80 34 110 6v160H0z" fill="#c98b4e"/>
+      <path d="M0 118c60-44 130-32 190-2s140 18 210-28v112H0z" fill="#8f9a45"/>
+      <path d="M0 158c80-30 170-8 230-12s110-22 170-8v62H0z" fill="#5d8a3f"/>
+    </svg>
+    <div class="raya"></div>
+    <div class="iring" id="iring"></div>
+  </div>
+</section>
+
+<style>
+  #ayah{position:relative;overflow:clip;isolation:isolate;color:#fff;background:var(--malam);text-align:center}
+  .atap{display:block;width:100%;height:54px;background:#4a5070}
+  .tribun{position:absolute;z-index:-3;left:0;right:0;top:54px;height:62%}
+  .gelap{position:absolute;z-index:-2;left:0;right:0;top:54px;height:62%;background:linear-gradient(#0a1026 4%,rgba(10,16,38,.45) 42%,rgba(10,16,38,.2) 80%,rgba(10,16,38,.65))}
+  .rumput{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:39%;border-top:5px solid #fff;
+    background:linear-gradient(rgba(6,24,20,.05),rgba(6,24,20,.72)),repeating-linear-gradient(90deg,#2f9a45 0 70px,#278a3b 70px 140px)}
+  .sorot{position:absolute;z-index:-1;top:60px;width:clamp(104px,24vw,190px);opacity:.28}
+  .sorot svg{display:block;width:100%;height:auto}
+  .sorot::after{content:"";position:absolute;top:34%;left:-60%;width:300%;height:clamp(420px,90vw,640px);opacity:.0;
+    background:linear-gradient(rgba(235,244,255,.5),transparent 88%);clip-path:polygon(24% 0,42% 0,100% 100%,30% 100%)}
+  .sorot.ki{left:3%}.sorot.ka{right:3%;transform:scaleX(-1)}
+  .nyala .sorot{opacity:1;animation:kedip .9s steps(1) both}.nyala .sorot::after{opacity:1}
+  .nyala .sorot.ka{animation-delay:.25s}
+  @keyframes kedip{0%{opacity:.28}18%{opacity:1}30%{opacity:.35}46%{opacity:1}58%{opacity:.5}70%{opacity:1}}
+  #ayah h2{font-size:clamp(32px,8.4vw,54px);line-height:1;padding-top:clamp(30px,6vw,46px)}
+  .papan{list-style:none;padding:16px var(--tepi) 0;max-width:800px;margin:auto;display:grid;gap:26px}
+  .layar{display:block;background:#151a2c;border:5px solid #59617f;border-radius:16px;padding:10px;box-shadow:0 14px 0 #05070f;transition:transform .35s cubic-bezier(.3,1.9,.5,1)}
+  .layar:active{transform:scale(.97) translateY(6px)}
+  .skor{display:flex;justify-content:center;align-items:center;gap:.7em;font:900 clamp(24px,7.4vw,44px)/1 Doto,ui-monospace,monospace;padding:4px 0 10px}
+  .skor b{color:#ff5a4d;font-weight:900}
+  .layar img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:7px;background:#1d2840}
+  .bawah{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 4px;text-align:left}
+  .bawah strong{display:block;font-size:clamp(22px,6vw,32px);line-height:1}
+  .bawah small{display:block;font:500 16px/1.35 system-ui,-apple-system,sans-serif;color:#c3cbe2;margin-top:3px}
+  .main{flex:none;background:var(--merah);box-shadow:0 5px 0 var(--merah-tua);border-radius:14px;font-size:21px;line-height:1;padding:15px 20px 11px}
+  footer{padding:44px 16px calc(24px + env(safe-area-inset-bottom));font:500 15px/1.4 system-ui,-apple-system,sans-serif;color:#dfe9df}
+  footer a{text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 4px}
+</style>
+<section id="ayah">
+  <svg class="atap" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true"><path d="M0 54V40Q200-22 400 40V54z" fill="#0a1026"/><path d="M0 40Q200-22 400 40" fill="none" stroke="#aeb7d6" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+  <svg class="tribun" width="100%" aria-hidden="true"><defs><pattern id="orang" width="156" height="66" patternUnits="userSpaceOnUse"></pattern></defs><rect width="100%" height="100%" fill="#1c2546"/><rect width="100%" height="100%" fill="url(#orang)"/></svg>
+  <div class="gelap"></div><div class="rumput"></div>
+  <div class="sorot ki" aria-hidden="true"><svg viewBox="0 0 120 76"><path d="M52 40h10v36H52z" fill="#59617f"/><g id="lampu"><rect x="8" y="6" width="98" height="42" rx="7" fill="#39415f" stroke="#8a93b4" stroke-width="3"/><g fill="#fffbe2"><circle cx="24" cy="18" r="7"/><circle cx="46" cy="18" r="7"/><circle cx="68" cy="18" r="7"/><circle cx="90" cy="18" r="7"/><circle cx="24" cy="36" r="7"/><circle cx="46" cy="36" r="7"/><circle cx="68" cy="36" r="7"/><circle cx="90" cy="36" r="7"/></g></g></svg></div>
+  <div class="sorot ka" aria-hidden="true"><svg viewBox="0 0 120 76"><path d="M52 40h10v36H52z" fill="#59617f"/><use href="#lampu"/></svg></div>
+  <h2>Game Ayah</h2>
+  <ul class="papan" id="game-ayah"></ul>
   <footer>Dibuat oleh <a href="https://github.com/redhood-17">redhood-17</a></footer>
-
-</div>
+</section>
 
 <script>
+{
   // Untuk menambah game baru, cukup tambah satu baris di kelompoknya.
   // folder = nama folder di repo ini: folder kelompok, lalu folder game.
+  // gambar = gambar satu benda besar tanpa latar (webp/png), warna = warna bak truk.
   const SITUS = "https://redhood-17.github.io/";
-  const KELOMPOK = [
-    {
-      id: "hafiz", judul: "Game Abang Hafiz", folder: "game-abang-hafiz",
-      isi: [
-        { nama: "Hafiz Belajar Mewarnai", folder: "mewarnai", gambar: "img/mewarnai.jpg", jenis: "Aplikasi mewarnai",
-          ket: "Mewarnai 61 gambar kendaraan: mobil, truk, kereta, pesawat, kapal, sampai roket. Bisa pakai isi warna atau kuas." },
-        { nama: "Hitung Bersama", folder: "hitung-bersama", gambar: "img/hitung.jpg", jenis: "Game belajar 3–4 tahun",
-          ket: "Ketuk apel, bebek, atau bintang sambil ikut menghitung, lalu pilih angka yang benar." },
-        { nama: "Huruf dan Gambar", folder: "huruf-gambar", gambar: "img/huruf.jpg", jenis: "Game belajar 3–4 tahun",
-          ket: "Mengenal huruf A sampai Z: lihat hurufnya, dengar katanya, lalu cari gambarnya." },
-        { nama: "Kereta Angka", folder: "kereta-angka", gambar: "img/kereta.jpg", jenis: "Game belajar 3–4 tahun",
-          ket: "Pasang gerbong ke tempat yang gambarnya sama: angka, binatang, kendaraan, atau buah. Tut tut!" },
-        { nama: "Pesawat Warna", folder: "pesawat-warna", gambar: "img/pesawat.jpg", jenis: "Game belajar 3–4 tahun",
-          ket: "Dengar warnanya, lalu arahkan pesawat ke balon yang benar. Ada tiga tingkat." },
-        { nama: "Monster Lapar", folder: "monster-lapar", gambar: "img/monster.jpg", jenis: "Game belajar 3–4 tahun",
-          ket: "Suapi monster dengan kue yang ia minta. Belajar bentuk dan besar kecil, sambil mengumpulkan stiker." },
-        { nama: "Parkiran Macet", folder: "parkiran-macet", gambar: "img/parkiran.jpg", jenis: "Game berpikir 4 tahun",
-          ket: "Ketuk mobil supaya keluar dari parkiran dengan urutan yang benar. Ada 20 level dan stiker kendaraan." }
-      ]
-    },
-    {
-      id: "ayah", judul: "Game Ayah", folder: "game-ayah",
-      isi: [
-        { nama: "Adu Penalti", folder: "adu-penalti", gambar: "img/penalti.jpg", jenis: "Game sepak bola",
-          ket: "Game sepak bola 3D: adu penalti melawan CPU dan tendangan bebas. Geser bola ke gawang, bisa melengkung." }
-      ]
-    }
-  ];
+  const KELOMPOK = {
+    hafiz: { folder: "game-abang-hafiz", isi: [
+      { nama: "Mewarnai",       folder: "mewarnai",       gambar: "img/mewarnai.webp", warna: "#ffd23f" },
+      { nama: "Hitung Bersama", folder: "hitung-bersama", gambar: "img/hitung.webp",   warna: "#6fcf5c" },
+      { nama: "Huruf & Gambar", folder: "huruf-gambar",   gambar: "img/huruf.webp",    warna: "#ff9a3d" },
+      { nama: "Kereta Angka",   folder: "kereta-angka",   gambar: "img/kereta.webp",   warna: "#a9e2ff" },
+      { nama: "Pesawat Warna",  folder: "pesawat-warna",  gambar: "img/pesawat.webp",  warna: "#4d9bff" },
+      { nama: "Monster Lapar",  folder: "monster-lapar",  gambar: "img/monster.webp",  warna: "#3fcfbd" },
+      { nama: "Parkiran Macet", folder: "parkiran-macet", gambar: "img/parkiran.webp", warna: "#a98bff" }
+    ]},
+    ayah: { folder: "game-ayah", isi: [
+      { nama: "Adu Penalti",    folder: "adu-penalti",    gambar: "img/penalti.webp",  ket: "Lawan CPU atau tendangan bebas" }
+    ]}
+  };
 
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  document.getElementById("daftar").innerHTML = KELOMPOK.map(k => `
-    <section id="${esc(k.id)}">
-      <h2 class="judul">${esc(k.judul)}</h2>
-      <div class="grid">${k.isi.map(a => `
-        <a class="card" href="${esc(SITUS + k.folder + "/" + a.folder + "/")}">
-          <img class="shot" src="${esc(a.gambar)}" alt="Tampilan ${esc(a.nama)}" loading="lazy">
-          <div class="body">
-            <span class="tag">${esc(a.jenis)}</span>
-            <h3>${esc(a.nama)}</h3>
-            <p class="desc">${esc(a.ket)}</p>
-            <span class="btn">Buka</span>
-          </div>
-        </a>`).join("")}
-      </div>
-    </section>`).join("");
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const link = (k, g) => esc(SITUS + k.folder + "/" + g.folder + "/");
+  const el = id => document.getElementById(id);
+
+  el("game-hafiz").innerHTML = KELOMPOK.hafiz.isi.map((g, i) => `
+    <li style="--n:${i};--d:${(i % 2) * 90}ms"><a class="truk" href="${link(KELOMPOK.hafiz, g)}" style="--w:${esc(g.warna)}">
+      <span class="bak"><span class="foto"><img src="${esc(g.gambar)}" alt=""></span><span class="nama">${esc(g.nama)}</span></span>
+      <i class="roda"></i><i class="roda"></i>
+    </a></li>`).join("");
+
+  el("game-ayah").innerHTML = KELOMPOK.ayah.isi.map(g => `
+    <li><a class="layar" href="${link(KELOMPOK.ayah, g)}">
+      <span class="skor" aria-hidden="true">AYAH <b>0:0</b> CPU</span>
+      <img src="${esc(g.gambar)}" alt="" loading="lazy">
+      <span class="bawah"><span><strong>${esc(g.nama)}</strong><small>${esc(g.ket)}</small></span><span class="main">Main</span></span>
+    </a></li>`).join("");
+
+  // Hiasan: awan, iring-iringan kendaraan, dan penonton stadion.
+  el("langit").innerHTML = [[150,-6,40,38],[110,78,16,46],[190,58,330,52],[140,-8,560,44],[170,64,820,58]]
+    .map(([l, x, y, t]) => `<svg class="awan" style="--l:${l}px;--x:${x}%;--y:${y}px;--t:${t}s"><use href="#awan"/></svg>`).join("");
+  el("iring").innerHTML = ["traktor","truk","polisi","bus","ekskavator","mobil","damkar"]
+    .map(v => `<svg><use href="#v-${v}"/></svg>`).join("");
+  const BAJU = ["#e5483b","#f3f1ec","#3d7be0","#f0b429","#e5483b","#4bb36b","#8d6be0","#f3f1ec"], KULIT = ["#f0c39a","#c98d5f","#8a5a3a"];
+  el("orang").innerHTML = Array.from({length: 18}, (_, i) => {
+    const b = i / 6 | 0, x = (i % 6) * 26 + 6 + (b % 2) * 12, y = b * 22 + 6, w = (i * 5 + b * 3) % 8;
+    return `<path d="M${x-9} ${y+18}q0-11 9-11t9 11z" fill="${BAJU[w]}"/><circle cx="${x}" cy="${y+2}" r="5.4" fill="${KULIT[(i * 7 + b) % 3]}"/>`;
+  }).join("");
+
+  // Truk muncul bergantian; lampu stadion menyala saat bagian Ayah terlihat.
+  const ayah = el("ayah"), tema = document.querySelector('meta[name="theme-color"]');
+  const tenang = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if ("IntersectionObserver" in window && !tenang) {
+    const truk = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("muncul"); truk.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px" });
+    el("game-hafiz").classList.add("siap");
+    el("game-hafiz").querySelectorAll("li").forEach(li => truk.observe(li));
+    new IntersectionObserver(es => es.forEach(e => {
+      ayah.classList.toggle("nyala", e.isIntersecting);
+      tema.content = e.isIntersecting ? "#0a1026" : "#35aef5";
+    }), { rootMargin: "0px 0px -45% 0px" }).observe(ayah);
+  } else ayah.classList.add("nyala");
+  document.addEventListener("touchstart", () => {}, { passive: true }); // supaya efek tekan jalan di iPhone
+  if (location.hash.length > 1) el(location.hash.slice(1))?.scrollIntoView();
+}
 </script>
 </body>
 </html>

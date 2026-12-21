@@ -5,7 +5,8 @@ Beranda dan semua game: https://redhood-17.github.io
 Satu folder untuk satu game, masing-masing berdiri sendiri.
 
 - `index.html`: beranda berisi kartu semua game
-- `img/`: gambar kartu
+- `img/`: gambar kartu, satu benda besar tanpa latar
+- `font/`: huruf Baloo 2 dan Doto (lisensi OFL)
 - `404.html`: meneruskan link lama ke folder baru
 - `game-abang-hafiz/`: mewarnai, hitung-bersama, huruf-gambar, kereta-angka, pesawat-warna, monster-lapar, parkiran-macet
 - `game-ayah/`: adu-penalti
