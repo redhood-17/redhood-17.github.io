@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Huruf dan Gambar</title>
+<meta name="claude:search" content="Huruf dan Gambar adalah game mengenal huruf A sampai Z untuk anak usia 3 sampai 4 tahun. Anak memilih kelompok huruf, lalu muncul huruf besar dan suara menyebut huruf serta satu kata, misalnya A, Apel, dan anak memilih gambar yang benar dari dua atau tiga kartu. Ada kelompok vokal dan empat kelompok konsonan, dengan tampilan padang rumput cerah, plus halaman bagi orang tua untuk memilih bunyi nama huruf. Mirip game alfabet atau phonics untuk balita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#7fcbff,#16244d);--sky2:light-dark(#d4efff,#2b3c74);--grass:light-dark(#72c64e,#2e6a2a);--grass2:light-dark(#4f9f32,#1f4d1c);--ink:light-dark(#163246,#f3f6ff);--mat:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12));--card:light-dark(#fff,#24345f);--sun:light-dark(#ffd23f,#f1eecb);--blue:#2f7df6;--ok:#22b35e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2) 62%,var(--grass) 62%,var(--grass2));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:4px;border-radius:16px}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.scr[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.deco{position:fixed;inset:0;pointer-events:none}
+.sun{position:absolute;right:6%;top:7%;width:clamp(56px,13vw,100px);aspect-ratio:1;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px color-mix(in srgb,var(--sun) 30%,transparent),0 0 0 30px color-mix(in srgb,var(--sun) 14%,transparent)}
+.cloud{position:absolute;height:34px;border-radius:30px;background:light-dark(#fff,#4a5a92);opacity:.9}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:44px;height:44px;left:16px;top:-22px}.cloud::after{width:32px;height:32px;left:50px;top:-14px}
+.c1{width:110px;left:6%;top:14%;animation:drift 38s linear infinite alternate}
+.c2{width:90px;left:58%;top:26%;transform:scale(.8);animation:drift 46s linear infinite alternate-reverse}
+@keyframes drift{to{translate:60px 0}}
+.flowers{position:absolute;left:0;right:0;bottom:0;height:70px}
+</style>
+<div class="deco" aria-hidden="true">
+  <div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>
+  <svg class="flowers" viewBox="0 0 400 70" preserveAspectRatio="none">
+    <g fill="#fff"><circle cx="30" cy="50" r="6"/><circle cx="120" cy="58" r="5"/><circle cx="250" cy="52" r="6"/><circle cx="360" cy="57" r="5"/></g>
+    <g fill="#ffd23f"><circle cx="30" cy="50" r="2.5"/><circle cx="120" cy="58" r="2"/><circle cx="250" cy="52" r="2.5"/><circle cx="360" cy="57" r="2"/></g>
+    <g fill="#ff8fb1"><circle cx="75" cy="60" r="5"/><circle cx="190" cy="48" r="6"/><circle cx="310" cy="62" r="5"/></g>
+  </svg>
+</div>
+
+<style>
+#start{justify-content:center;gap:clamp(12px,3vh,24px);text-align:center;overflow-y:auto}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:clamp(10px,2.5vw,16px);width:100%;max-width:640px}
+.set{background:var(--card);border-radius:24px;padding:10px 12px 6px;box-shadow:0 7px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;animation:setin .45s var(--d) both cubic-bezier(.3,1.6,.5,1)}
+.set:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.set .ls{font-size:clamp(26px,7vw,40px);font-weight:800;line-height:1.15;letter-spacing:.05em}
+.set .nm{font-size:14px;opacity:.75}
+.set.done .nm::after{content:" \2605";color:#f5b400}
+@keyframes setin{from{transform:scale(0)}}
+h1{margin:0;font-size:clamp(40px,10.5vw,70px);line-height:1;font-weight:800;color:#fff;text-shadow:0 4px 0 #2a6fd0,0 8px 18px rgba(0,0,0,.18)}
+.row{display:flex;gap:clamp(6px,2.4vw,16px);flex-wrap:wrap;justify-content:center}
+.tile{width:clamp(56px,15vw,90px);aspect-ratio:1;border-radius:22%;background:var(--card);display:grid;place-items:center;font-size:clamp(38px,10vw,62px);font-weight:800;line-height:1;padding-top:.1em;box-shadow:0 6px 0 rgba(0,0,0,.14);animation:bob 1.8s ease-in-out infinite}
+.tile:nth-child(2){animation-delay:.2s}.tile:nth-child(3){animation-delay:.4s}.tile:nth-child(4){animation-delay:.6s}.tile:nth-child(5){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.play{width:clamp(116px,30vw,156px);aspect-ratio:1;border-radius:50%;background:var(--sun);box-shadow:0 10px 0 #e0a800,0 16px 30px rgba(0,0,0,.2);display:grid;place-items:center;animation:pulse 1.6s ease-in-out infinite}
+.play:active{transform:translateY(6px);box-shadow:0 4px 0 #e0a800}
+.play svg{width:46%;margin-left:8%}
+@keyframes pulse{50%{scale:1.06}}
+.tip{margin:0;font-size:16px;background:var(--mat);padding:6px 16px;border-radius:20px}
+</style>
+<section id="start" class="scr">
+  <h1>Huruf dan Gambar</h1>
+  <p class="tip">Pilih hurufnya, lalu cari gambarnya. Nyalakan suara ya.</p>
+  <div class="sets" id="sets"></div>
+  <button class="pick" id="vset">Atur suara huruf</button>
+</section>
+
+<style>
+#game{gap:clamp(6px,1.6vh,14px)}
+.bar{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ic{width:52px;height:52px;border-radius:50%;background:var(--mat);display:grid;place-items:center;flex:none}
+.ic svg{width:28px;height:28px}
+.stars{display:flex;gap:4px}
+.stars svg{width:clamp(28px,8vw,40px);height:auto}
+.stars .on{animation:got .6s}
+@keyframes got{40%{transform:scale(1.5) rotate(20deg)}}
+.stage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:clamp(8px,2vh,18px)}
+.letter{--z:clamp(128px,min(42vw,27vh),220px);width:var(--z);aspect-ratio:1;border-radius:24%;background:var(--card);border:6px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.15),0 18px 30px rgba(0,0,0,.12);display:grid;place-items:center;font-size:calc(var(--z)*.74);font-weight:800;line-height:1;padding-top:.12em;position:relative}
+.letter::after{content:"";position:absolute;right:8%;bottom:8%;width:18%;aspect-ratio:1;border-radius:50%;background:var(--mat) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='%23163246' opacity='.55'/%3E%3C/svg%3E") center/62% no-repeat}
+.letter.pop{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+.letter.hop{animation:hop .5s}
+@keyframes pop{from{transform:scale(0) rotate(-20deg)}}
+@keyframes hop{40%{transform:translateY(-14%) scale(1.1)}}
+.prompt{font-size:clamp(20px,5.6vw,30px);font-weight:800;background:var(--mat);padding:6px 20px;border-radius:30px;line-height:1.3;text-align:center}
+.prompt b{font-weight:800}
+.pics{display:flex;gap:clamp(10px,3.5vw,28px);justify-content:center;opacity:0;translate:0 30px;pointer-events:none;transition:.35s;--p:clamp(92px,min(28vw,22vh),170px)}
+.pics.three{--p:clamp(88px,min(27vw,20vh),160px)}
+.pics.show{opacity:1;translate:0 0;pointer-events:auto}
+.pic{width:var(--p);aspect-ratio:1;border-radius:26%;background:var(--card);border:5px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.15);position:relative;display:block;padding:calc(var(--p)*.1);animation:in .5s var(--d) both cubic-bezier(.3,1.6,.5,1)}
+.pic svg{display:block;width:100%;height:100%;pointer-events:none}
+.pic:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.lbl{position:absolute;left:50%;bottom:-.2em;translate:-50% 50%;background:#fff;color:#163246;border-radius:18px;padding:0 12px;font-size:calc(var(--p)*.18);font-weight:800;line-height:1.5;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.12);scale:0;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}
+.pic.right .lbl,.pic.wrong .lbl{scale:1}
+.pic.right{border-color:var(--ok);box-shadow:0 0 0 6px var(--ok),0 8px 0 rgba(0,0,0,.15);animation:got .6s}
+.pic.wrong{animation:wig .45s;opacity:.4}
+.pic.dim{opacity:.25}
+.pic:disabled{cursor:default}
+@keyframes in{from{transform:scale(0)}}
+@keyframes wig{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+</style>
+<section id="game" class="scr" hidden>
+  <div class="bar">
+    <button class="ic" id="home" aria-label="Kembali ke awal"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg></button>
+    <div class="stars" id="stars" aria-label="Bintang"></div>
+    <button class="ic" id="snd" aria-label="Suara"></button>
+  </div>
+  <div class="stage">
+    <button class="letter" id="letter" aria-label="Dengar lagi"></button>
+    <div class="prompt" id="prompt"></div>
+    <div class="pics" id="pics"></div>
+  </div>
+</section>
+
+<style>
+#end{justify-content:center;gap:clamp(12px,3vh,24px);text-align:center}
+.end-t{margin:0;font-size:clamp(20px,5vw,26px);background:var(--mat);padding:4px 18px;border-radius:20px}
+.again{font-size:28px;font-weight:800;color:#fff;background:var(--ok);padding:10px 34px;border-radius:40px;box-shadow:0 8px 0 #158a45}
+.again:active{transform:translateY(5px);box-shadow:0 3px 0 #158a45}
+.pick{font-size:20px;font-weight:800;background:var(--mat);padding:6px 22px;border-radius:30px}
+.conf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;pointer-events:none;animation:fall 2.4s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(720deg)}}
+</style>
+<style>
+#voice{overflow-y:auto;gap:10px}
+#voice h2{margin:0;font-size:clamp(24px,6vw,32px);font-weight:800}
+.vnote{margin:0;max-width:640px;text-align:center;font-size:16px;background:var(--mat);padding:6px 16px;border-radius:18px}
+.vlist{width:100%;max-width:640px;display:grid;gap:8px;padding-bottom:12px}
+.vrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:6px 10px}
+.vrow .ch{font-size:34px;font-weight:800;width:40px;flex:none;text-align:center;line-height:1;padding-top:.1em}
+.vopts{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.vopt{min-width:54px;height:44px;padding:0 12px;border-radius:22px;background:light-dark(#eaf2fb,#34467c);font-size:18px;font-weight:800;border:3px solid transparent}
+.vopt.on{border-color:var(--ok);background:light-dark(#dcf6e6,#1f5a3a)}
+.vreset{margin-bottom:8px}
+</style>
+<section id="voice" class="scr" hidden>
+  <div class="bar"><button class="ic" id="vback" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Suara huruf</h2><span style="width:52px"></span></div>
+  <p class="vnote">Untuk orang tua: ketuk tiap pilihan untuk mendengar. Pilihan yang bertanda hijau dipakai di game. Bunyi bisa berbeda di tiap HP.</p>
+  <div class="vlist" id="vlist"></div>
+  <button class="pick vreset" id="vreset">Kembalikan ke awal</button>
+</section>
+
+<section id="end" class="scr" hidden>
+  <h1>Hebat!</h1>
+  <div class="row" id="endtiles"></div>
+  <p class="end-t" id="endt"></p>
+  <button class="again" id="again">Main lagi</button>
+  <button class="pick" id="pick">Pilih huruf lain</button>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const INK='#163246';
+
+/* gambar */
+const apel=()=>'<svg viewBox="0 0 100 100"><path d="M50 30c-8-8-32-9-36 14-4 23 12 47 27 47 4 0 6-2 9-2s5 2 9 2c15 0 31-24 27-47-4-23-28-22-36-14z" fill="#ff4d43"/><path d="M27 46c1-8 6-13 13-14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><path d="M50 32c0-8 2-14 6-21" stroke="#7a4a21" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M56 20c6-9 18-9 23-5-4 9-15 11-23 5z" fill="#4cbb3a"/></svg>';
+const ayam=()=>`<svg viewBox="0 0 100 100"><path d="M46 80v12M58 80v12M42 92h8M54 92h8" stroke="#ff9a1f" stroke-width="4" stroke-linecap="round"/><path d="M76 56c10-12 12-26 8-34-6 6-12 10-18 14 2-8 0-14-4-18-2 10-6 16-10 20z" fill="#fff" stroke="#e3dccf" stroke-width="3" stroke-linejoin="round"/><ellipse cx="52" cy="62" rx="30" ry="22" fill="#fff" stroke="#e3dccf" stroke-width="3"/><path d="M44 60q14-10 26 2-12 12-26-2z" fill="#f1ebdf"/><circle cx="33" cy="38" r="15" fill="#fff" stroke="#e3dccf" stroke-width="3"/><path d="M24 27c2-10 8-6 9-2 3-8 9-6 9 1 5-3 6 4 2 7H25z" fill="#ff4d43"/><path d="M19 37L8 41l11 4z" fill="#ffb400" stroke="#ffb400" stroke-width="2" stroke-linejoin="round"/><ellipse cx="21" cy="49" rx="3.5" ry="6" fill="#ff4d43"/><circle cx="29" cy="36" r="3.5" fill="${INK}"/><circle cx="30" cy="35" r="1.1" fill="#fff"/></svg>`;
+const ikan=()=>`<svg viewBox="0 0 100 100"><path d="M70 50L94 30l-4 20 4 20z" fill="#ff8a1f" stroke="#ff8a1f" stroke-width="3" stroke-linejoin="round"/><path d="M34 30q12-16 26-2z" fill="#ff8a1f"/><ellipse cx="44" cy="50" rx="34" ry="22" fill="#ffa53b"/><path d="M52 31q7 19 0 38M64 35q5 15 0 30" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="25" cy="45" r="7" fill="#fff"/><circle cx="24" cy="45" r="3.5" fill="${INK}"/><path d="M12 55q4 3 8 0" stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="10" cy="24" r="4" fill="none" stroke="#7fcbff" stroke-width="2.5"/><circle cx="18" cy="14" r="2.5" fill="none" stroke="#7fcbff" stroke-width="2"/></svg>`;
+const itik=()=>`<svg viewBox="0 0 100 100"><path d="M82 58l12-12-1 18z" fill="#ffc21a"/><ellipse cx="54" cy="66" rx="34" ry="22" fill="#ffd23f"/><path d="M48 62c10-7 25-5 30 6-9 9-22 8-30-6z" fill="#f5b400"/><circle cx="34" cy="38" r="19" fill="#ffd23f"/><path d="M19 35L3 40l16 6z" fill="#ff8a1f" stroke="#ff8a1f" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="33" r="3.8" fill="${INK}"/><circle cx="31" cy="32" r="1.2" fill="#fff"/><circle cx="40" cy="43" r="3.5" fill="#ff9a8a" opacity=".7"/></svg>`;
+const ular=()=>`<svg viewBox="0 0 100 100"><path d="M10 76C22 52 38 94 52 70S70 46 76 44" stroke="#3fae2f" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M10 76C22 52 38 94 52 70S70 46 76 44" stroke="#bdf28f" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11" fill="none"/><path d="M92 46l5 1 2-4M97 47l2 4" stroke="#ff4d43" stroke-width="2.5" stroke-linecap="round" fill="none"/><ellipse cx="82" cy="42" rx="13" ry="10" fill="#4cbb3a" transform="rotate(-12 82 42)"/><circle cx="84" cy="37" r="3.5" fill="#fff"/><circle cx="85" cy="37" r="2" fill="${INK}"/><path d="M86 47q4 1 6-1" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`;
+const ulat=()=>`<svg viewBox="0 0 100 100"><path d="M18 76v6M34 70v6M50 76v6M66 70v6" stroke="#2f7a24" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="66" r="12" fill="#6fd14a"/><circle cx="34" cy="60" r="13" fill="#5cc23a"/><circle cx="50" cy="66" r="13" fill="#6fd14a"/><circle cx="66" cy="60" r="13" fill="#5cc23a"/><path d="M76 34l-4-14M88 34l4-14" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="19" r="3.5" fill="#ff8fb1"/><circle cx="92" cy="19" r="3.5" fill="#ff8fb1"/><circle cx="82" cy="46" r="16" fill="#8fe06a"/><circle cx="76" cy="43" r="3.5" fill="${INK}"/><circle cx="88" cy="43" r="3.5" fill="${INK}"/><path d="M77 52q5 4 10 0" stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+const eskrim=()=>`<svg viewBox="0 0 100 100"><path d="M34 52l16 44 16-44z" fill="#eaa94e"/><path d="M40 56l16 18M50 54l10 12M38 66l8 10M60 56L44 74M50 54L40 64M62 66l-8 10" stroke="#c98632" stroke-width="2.5"/><circle cx="50" cy="26" r="15" fill="#8b5a2b"/><path d="M31 48c-2-14 6-24 19-24s21 10 19 24c-3 4-6 0-8 4-3 5-6-2-9 2-3 4-6-3-9 1-3 3-6-3-12-7z" fill="#ff8fb1"/><path d="M38 38q4-6 10-6" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/><circle cx="52" cy="10" r="6" fill="#ff4d43"/><path d="M52 4q2-4 6-4" stroke="#4a8a2a" stroke-width="2" fill="none"/></svg>`;
+const ember=()=>`<svg viewBox="0 0 100 100"><path d="M22 38Q50-2 78 38" stroke="#8a97ab" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M24 40h52l-8 50H32z" fill="#2f7df6"/><path d="M28 62h44" stroke="#1f5fd0" stroke-width="4"/><path d="M33 46l4 38" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/><rect x="18" y="33" width="64" height="11" rx="5.5" fill="#5a9bff"/><circle cx="22" cy="38" r="3" fill="#8a97ab"/><circle cx="78" cy="38" r="3" fill="#8a97ab"/></svg>`;
+const orangutan=()=>`<svg viewBox="0 0 100 100"><circle cx="18" cy="50" r="11" fill="#b4561f"/><circle cx="82" cy="50" r="11" fill="#b4561f"/><circle cx="18" cy="50" r="5" fill="#f2c29b"/><circle cx="82" cy="50" r="5" fill="#f2c29b"/><path d="M50 12c-24 0-34 18-34 38s14 40 34 40 34-20 34-40-10-38-34-38z" fill="#d9773a"/><path d="M40 16q6-12 10 0 4-12 10 0" fill="#d9773a"/><path d="M50 30c-14 0-22 8-22 20 0 14 10 30 22 30s22-16 22-30c0-12-8-20-22-20z" fill="#f2c29b"/><circle cx="42" cy="46" r="4.5" fill="${INK}"/><circle cx="58" cy="46" r="4.5" fill="${INK}"/><circle cx="43" cy="45" r="1.4" fill="#fff"/><circle cx="59" cy="45" r="1.4" fill="#fff"/><ellipse cx="50" cy="66" rx="16" ry="11" fill="#e8a87c"/><circle cx="46" cy="60" r="1.8" fill="${INK}"/><circle cx="54" cy="60" r="1.8" fill="${INK}"/><path d="M42 68q8 6 16 0" stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+const obor=()=>'<svg viewBox="0 0 100 100"><rect x="44" y="54" width="12" height="42" rx="5" fill="#8b5a2b"/><path d="M44 66h12M44 80h12" stroke="#6a4220" stroke-width="3"/><path d="M50 6c14 14 22 26 16 38-4 8-28 8-32 0-6-12 4-22 16-38z" fill="#ff7a1a"/><path d="M50 22c7 8 10 14 7 20-2 4-12 4-14 0-3-6 0-12 7-20z" fill="#ffd23f"/><path d="M32 44h36l-6 14H38z" fill="#c9a14a"/><path d="M36 50h28" stroke="#a8842f" stroke-width="3"/></svg>';
+
+
+const bola=()=>'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd23f"/><path d="M50 10a40 40 0 0 1 40 40H50z" fill="#ff4d43"/><path d="M50 90a40 40 0 0 1-40-40h40z" fill="#2f7df6"/><path d="M10 50a40 40 0 0 1 40-40v40z" fill="#fff"/><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,0,0,.15)" stroke-width="3"/><circle cx="50" cy="50" r="7" fill="#fff" stroke="rgba(0,0,0,.15)" stroke-width="2"/><path d="M66 74q12-6 16-18" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/></svg>';
+const ceri=()=>'<svg viewBox="0 0 100 100"><path d="M36 60Q42 32 62 14M66 62Q64 34 62 14" stroke="#4a8a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 14c8-8 20-6 24-2-6 8-16 9-24 2z" fill="#4cbb3a"/><circle cx="34" cy="70" r="17" fill="#d7263d"/><circle cx="67" cy="72" r="17" fill="#e63950"/><circle cx="28" cy="64" r="4" fill="#fff" opacity=".6"/><circle cx="61" cy="66" r="4" fill="#fff" opacity=".6"/></svg>';
+const daun=()=>'<svg viewBox="0 0 100 100"><path d="M16 84C14 42 46 14 88 12c2 42-30 72-72 72z" fill="#4cbb3a"/><path d="M16 84L72 28M34 66l-2-16M34 66l16 2M48 52l-1-16M48 52l16 1M60 40V28M60 40h12" stroke="#2f8a24" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>';
+const flamingo=()=>`<svg viewBox="0 0 100 100"><path d="M60 56v38M60 74l10-6-8-6" stroke="#ff6f9f" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 42C28 32 30 14 42 13" stroke="#ff8fb1" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="46" rx="24" ry="14" fill="#ff8fb1"/><path d="M60 40q14-4 22 8-12 6-22-8z" fill="#ff6f9f"/><circle cx="44" cy="15" r="8" fill="#ff8fb1"/><path d="M51 13l9 4-5 6z" fill="${INK}"/><circle cx="44" cy="13" r="2.2" fill="${INK}"/></svg>`;
+const gajah=()=>`<svg viewBox="0 0 100 100"><rect x="44" y="66" width="11" height="22" rx="4" fill="#8794a7"/><rect x="72" y="66" width="11" height="22" rx="4" fill="#8794a7"/><path d="M89 52q7 5 5 14" stroke="#8794a7" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="62" cy="56" rx="28" ry="22" fill="#9aa7b8"/><path d="M20 48c-8 10-10 26-2 32 4 2 7-1 5-5-4-6-2-13 4-19z" fill="#9aa7b8"/><circle cx="32" cy="42" r="18" fill="#9aa7b8"/><ellipse cx="45" cy="44" rx="12" ry="17" fill="#b9c4d2"/><circle cx="27" cy="38" r="3.2" fill="${INK}"/><path d="M29 55q4 4 9 2" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`;
+const harimau=()=>`<svg viewBox="0 0 100 100"><circle cx="24" cy="26" r="12" fill="#ff8a1f"/><circle cx="76" cy="26" r="12" fill="#ff8a1f"/><circle cx="24" cy="26" r="6" fill="#ffd9b0"/><circle cx="76" cy="26" r="6" fill="#ffd9b0"/><circle cx="50" cy="54" r="36" fill="#ff9a2e"/><path d="M50 20v12M40 22l3 10M60 22l-3 10M16 50h12M16 60l12-3M84 50H72M84 60l-12-3" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="20" ry="15" fill="#fff"/><circle cx="38" cy="48" r="4.5" fill="${INK}"/><circle cx="62" cy="48" r="4.5" fill="${INK}"/><path d="M44 62h12l-6 6z" fill="#ff6f8f"/><path d="M50 68v4M50 72q-5 5-10 1M50 72q5 5 10 1" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`;
+const jeruk=()=>'<svg viewBox="0 0 100 100"><circle cx="50" cy="58" r="34" fill="#ff9f1c"/><g fill="#f08a00"><circle cx="36" cy="66" r="1.8"/><circle cx="60" cy="74" r="1.8"/><circle cx="66" cy="52" r="1.8"/><circle cx="46" cy="80" r="1.8"/><circle cx="74" cy="66" r="1.8"/><circle cx="52" cy="46" r="1.8"/></g><path d="M30 48q4-10 14-13" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><path d="M50 24v-8" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/><path d="M52 20c6-10 20-10 26-6-6 10-18 12-26 6z" fill="#4cbb3a"/></svg>';
+const kucing=()=>`<svg viewBox="0 0 100 100"><path d="M18 46L20 10l26 22zM82 46L80 10 54 32z" fill="#ffa53b"/><path d="M24 36l1-16 13 10zM76 36l-1-16-13 10z" fill="#ffd0e0"/><ellipse cx="50" cy="56" rx="36" ry="32" fill="#ffb54d"/><path d="M50 26v10M40 28l3 8M60 28l-3 8" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round"/><ellipse cx="36" cy="54" rx="5" ry="7" fill="${INK}"/><ellipse cx="64" cy="54" rx="5" ry="7" fill="${INK}"/><circle cx="37" cy="51" r="1.8" fill="#fff"/><circle cx="65" cy="51" r="1.8" fill="#fff"/><path d="M45 66h10l-5 5z" fill="#ff6f8f"/><path d="M50 71q-5 5-10 2M50 71q5 5 10 2M6 62l22 2M6 72l22-3M94 62l-22 2M94 72l-22-3" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`;
+const layangan=()=>`<svg viewBox="0 0 100 100"><path d="M46 6L78 40 46 74 14 40z" fill="#ff4d43"/><path d="M46 6L78 40H46zM46 74L14 40h32z" fill="#ffd23f"/><path d="M46 6v68M14 40h64" stroke="#7a4a21" stroke-width="2.5"/><path d="M46 74q10 8 4 14t8 10" stroke="${INK}" stroke-width="2" fill="none"/><path d="M49 82l-7-3v7zM52 91l7-3v7z" fill="#2f7df6"/></svg>`;
+const mobil=()=>`<svg viewBox="0 0 100 100"><path d="M8 70V56c0-4 3-6 7-7l10-2 10-14c2-3 5-4 9-4h20c4 0 6 1 9 4l11 14 6 1c4 1 6 4 6 8v14z" fill="#ff4d43"/><path d="M38 46l7-10h10v10zM61 46V36h8l8 10z" fill="#bfe6ff"/><rect x="8" y="60" width="9" height="5" rx="2" fill="#ffd23f"/><circle cx="28" cy="72" r="11" fill="${INK}"/><circle cx="72" cy="72" r="11" fill="${INK}"/><circle cx="28" cy="72" r="4.5" fill="#cfd6df"/><circle cx="72" cy="72" r="4.5" fill="#cfd6df"/></svg>`;
+const nanas=()=>'<svg viewBox="0 0 100 100"><defs><clipPath id="nnc"><ellipse cx="50" cy="62" rx="24" ry="32"/></clipPath></defs><path d="M50 32L40 6l8 12 2-14 4 14 8-10-8 24zM50 32L26 14l16 4zM50 32l24-16-14 14z" fill="#3fae2f"/><ellipse cx="50" cy="62" rx="24" ry="32" fill="#ffc93c"/><path d="M20 40l52 52M20 58l40 40M30 28l50 50M80 40L28 92M80 58L40 98M70 28L20 78" stroke="#d99a1e" stroke-width="2.5" clip-path="url(#nnc)"/></svg>';
+const pisang=()=>'<svg viewBox="0 0 100 100"><path d="M20 30c-4 30 18 56 56 52 8-1 12-6 6-8-30 4-48-16-50-44z" fill="#ffd23f"/><path d="M26 36c2 22 16 36 40 40" stroke="#f5b400" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 30l-2-12 8 4 6 8z" fill="#8b6a2b"/><path d="M82 74l5 2-2 4z" fill="#5a3d18"/></svg>';
+const quran=()=>'<svg viewBox="0 0 100 100"><rect x="22" y="12" width="62" height="78" rx="6" fill="#1f8a4c"/><rect x="16" y="12" width="12" height="78" rx="4" fill="#176b3a"/><rect x="34" y="21" width="42" height="60" rx="4" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M55 35l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#ffd23f"/><circle cx="55" cy="48" r="3" fill="#1f8a4c"/></svg>';
+const rumah=()=>'<svg viewBox="0 0 100 100"><rect x="66" y="20" width="9" height="18" fill="#a0522d"/><rect x="22" y="46" width="56" height="44" fill="#ffd9a0"/><path d="M12 50L50 16l38 34z" fill="#ff4d43" stroke="#ff4d43" stroke-width="4" stroke-linejoin="round"/><rect x="42" y="62" width="16" height="28" rx="2" fill="#a0522d"/><circle cx="54" cy="77" r="1.8" fill="#ffd23f"/><rect x="28" y="56" width="10" height="10" fill="#7fcbff" stroke="#fff" stroke-width="2"/><rect x="62" y="56" width="10" height="10" fill="#7fcbff" stroke="#fff" stroke-width="2"/></svg>';
+const semangka=()=>'<svg viewBox="0 0 100 100"><path d="M8 32a42 42 0 0 0 84 0z" fill="#3fae2f"/><path d="M14 32a36 36 0 0 0 72 0z" fill="#d9f5c0"/><path d="M18 32a32 32 0 0 0 64 0z" fill="#ff4d5e"/><g fill="#163246"><ellipse cx="38" cy="42" rx="2" ry="3"/><ellipse cx="50" cy="50" rx="2" ry="3"/><ellipse cx="62" cy="42" rx="2" ry="3"/><ellipse cx="43" cy="56" rx="2" ry="3"/><ellipse cx="57" cy="57" rx="2" ry="3"/></g></svg>';
+const topi=()=>'<svg viewBox="0 0 100 100"><path d="M18 66c0-24 14-38 32-38s32 14 32 38z" fill="#2f7df6"/><path d="M50 28v38M34 34q-6 14-4 32M66 34q6 14 4 32" stroke="#1f5fd0" stroke-width="2.5" fill="none"/><path d="M62 66h26c6 0 8 8 2 9-14 2-28 1-40-1z" fill="#1f5fd0"/><rect x="16" y="62" width="68" height="6" rx="3" fill="#ffd23f"/><circle cx="50" cy="27" r="4" fill="#1f5fd0"/></svg>';
+const vas=()=>'<svg viewBox="0 0 100 100"><path d="M50 50V22M50 46L36 26M50 46l14-18" stroke="#3fae2f" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="18" r="8" fill="#ff8fb1"/><circle cx="34" cy="24" r="7" fill="#ffd23f"/><circle cx="66" cy="25" r="7" fill="#ff5a4e"/><g fill="#fff"><circle cx="50" cy="18" r="3"/><circle cx="34" cy="24" r="2.6"/><circle cx="66" cy="25" r="2.6"/></g><path d="M38 46h24c-2 6-1 8 4 14 6 8 4 26-12 30h-8C30 86 28 68 34 60c5-6 6-8 4-14z" fill="#9b5de5"/><path d="M33 70h34" stroke="#ffd23f" stroke-width="4"/></svg>';
+const wortel=()=>'<svg viewBox="0 0 100 100"><path d="M48 28c-6-14-2-22 4-22 0 8 2 14 2 22M54 28c4-12 14-16 20-12-6 4-12 10-16 14M46 30c-10-8-20-8-24-2 8 0 16 2 20 6" fill="#4cbb3a" stroke="#4cbb3a" stroke-width="4" stroke-linejoin="round"/><path d="M34 32c10-6 24-6 32 2 4 4 2 12-2 20L52 92c-2 4-6 4-7 0L32 50c-2-8-3-14 2-18z" fill="#ff8a1f"/><path d="M38 46h8M44 60h7M42 74h6M60 50h-6M57 64h-5" stroke="#e06b00" stroke-width="3" stroke-linecap="round"/></svg>';
+const xilofon=()=>'<svg viewBox="0 0 100 100"><path d="M8 48h78M8 64h78" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round"/><rect x="12" y="26" width="11" height="60" rx="3" fill="#ff4d43"/><rect x="27" y="30" width="11" height="52" rx="3" fill="#ff8a1f"/><rect x="42" y="34" width="11" height="44" rx="3" fill="#ffd23f"/><rect x="57" y="38" width="11" height="36" rx="3" fill="#4cbb3a"/><rect x="72" y="42" width="11" height="28" rx="3" fill="#2f7df6"/><path d="M92 94L66 22" stroke="#c98632" stroke-width="3.5" stroke-linecap="round"/><circle cx="65" cy="18" r="6" fill="#9b5de5"/></svg>';
+const yoyo=()=>`<svg viewBox="0 0 100 100"><path d="M50 13v51" stroke="${INK}" stroke-width="2.5"/><circle cx="50" cy="8" r="5" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="50" cy="64" r="30" fill="#ff4d43"/><circle cx="50" cy="64" r="20" fill="#ff7a6e"/><circle cx="50" cy="64" r="7" fill="#fff"/><path d="M30 52q6-12 18-14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/></svg>`;
+const zebra=()=>`<svg viewBox="0 0 100 100"><path d="M34 20L28 4l14 10zM66 20L72 4 58 14z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M50 14c-16 0-24 12-24 30 0 16 6 30 8 40h32c2-10 8-24 8-40 0-18-8-30-24-30z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M42 12q8-10 16 0l-2 10H44z" fill="${INK}"/><path d="M30 30q6 3 10 0M70 30q-6 3-10 0M27 42q6 3 10 0M73 42q-6 3-10 0M29 58q5 2 9 0M71 58q-5 2-9 0M44 24q6 3 12 0" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="76" rx="18" ry="12" fill="#6b6b6b"/><circle cx="44" cy="76" r="2.5" fill="${INK}"/><circle cx="56" cy="76" r="2.5" fill="${INK}"/><circle cx="41" cy="48" r="3.5" fill="${INK}"/><circle cx="59" cy="48" r="3.5" fill="${INK}"/></svg>`;
+
+/* huruf dan kata */
+const LETTERS=[
+  {ch:'A',col:'#ff5a4e',words:[{w:'Apel',svg:apel},{w:'Ayam',svg:ayam}]},
+  {ch:'I',col:'#2f7df6',words:[{w:'Ikan',svg:ikan},{w:'Itik',svg:itik}]},
+  {ch:'U',col:'#22b35e',words:[{w:'Ular',svg:ular},{w:'Ulat',svg:ulat}]},
+  {ch:'E',col:'#ff8a1f',words:[{w:'Es krim',svg:eskrim},{w:'Ember',svg:ember}]},
+  {ch:'O',col:'#9b5de5',words:[{w:'Orang utan',svg:orangutan},{w:'Obor',svg:obor}]},
+  ...[['B','Bola',bola],['C','Ceri',ceri],['D','Daun',daun],['F','Flamingo',flamingo],['G','Gajah',gajah],
+    ['H','Harimau',harimau],['J','Jeruk',jeruk],['K','Kucing',kucing],['L','Layangan',layangan],['M','Mobil',mobil],
+    ['N','Nanas',nanas],['P','Pisang',pisang],['Q','Quran',quran],['R','Rumah',rumah],['S','Semangka',semangka],
+    ['T','Topi',topi],['V','Vas',vas],['W','Wortel',wortel],['X','Xilofon',xilofon],['Y','Yoyo',yoyo],['Z','Zebra',zebra]
+  ].map(([ch,w,svg],i)=>({ch,col:['#ff5a4e','#2f7df6','#22b35e','#ff8a1f','#9b5de5','#e0457b','#0fa3b1'][i%7],words:[{w,svg}]}))
+];
+const BY=Object.fromEntries(LETTERS.map(l=>[l.ch,l]));
+/* kelompok huruf, satu kelompok satu kali main */
+const SETS=[['Vokal','AIUEO'],['Konsonan 1','BCDFG'],['Konsonan 2','HJKLM'],['Konsonan 3','NPQRS'],['Konsonan 4','TVWXYZ']].map(([nm,s])=>({nm,ls:[...s].map(c=>BY[c])}));
+/* cara menyebut nama huruf: tiap huruf punya beberapa cara tulis untuk suara HP, orang tua memilih yang bunyinya benar di halaman Suara huruf */
+const VAR={A:['A','a'],I:['i','I'],U:['U','u'],E:['ee','è','e','E'],O:['O','o'],
+  B:['bé','be','B'],C:['cé','ce','C'],D:['dé','de','D'],F:['èf','ef','F'],G:['gé','ge','G'],H:['ha','H'],J:['jé','je','J'],K:['ka','K'],
+  L:['èl','el','L'],M:['èm','em','M'],N:['èn','en','N'],P:['pé','pe','P'],Q:['ki','Q'],R:['èr','er','R'],S:['ès','es','S'],T:['té','te','T'],
+  V:['fé','vé','V'],W:['wé','we','W'],X:['èks','eks','X'],Y:['yé','ye','Y'],Z:['zèt','zet','Z']};
+let PICK={};try{PICK=JSON.parse(localStorage.getItem('hg-sebut')||'{}')||{}}catch(e){}
+function savePick(){try{localStorage.setItem('hg-sebut',JSON.stringify(PICK))}catch(e){}}
+const sb=l=>(VAR[l.ch]||[]).includes(PICK[l.ch])?PICK[l.ch]:(VAR[l.ch]?.[0]??l.ch);
+LETTERS.forEach(l=>l.words.forEach(x=>x.l=l));
+const SET=()=>SETS[st.set].ls;
+
+const starIc=on=>`<svg viewBox="0 0 100 100" class="${on?'on':''}"><path d="M50 8L61.8 35.8 91.8 38.4 69 58.2 75.9 87.6 50 72 24.1 87.6 31 58.2 8.2 38.4 38.2 35.8z" fill="${on?'#ffd23f':'rgba(255,255,255,.55)'}" stroke="${on?'#ffb400':'rgba(0,0,0,.08)'}" stroke-width="7" stroke-linejoin="round"/></svg>`;
+const sndIc=m=>m?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
+const tiles=ls=>ls.map(l=>`<span class="tile" style="color:${l.col}">${l.ch}</span>`).join('');
+function renderSets(){$('#sets').innerHTML=SETS.map((s,i)=>`<button class="set${st.done.includes(i)?' done':''}" data-s="${i}" style="--d:${i*80}ms" aria-label="${s.nm}: ${s.ls.map(l=>l.ch).join(' ')}"><span class="ls">${s.ls.map(l=>`<span style="color:${l.col}">${l.ch}</span>`).join('')}</span><span class="nm">${s.nm}</span></button>`).join('')}
+
+/* kata dengan huruf awal berwarna */
+const word=x=>`<span><span style="color:${x.l.col}">${x.w[0]}</span>${x.w.slice(1)}</span>`;
+const low=x=>x.w.toLowerCase();
+
+let st={set:0,round:0,done:[]},muted=false,gen=0,phase='idle',cur=null,target=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* suara efek */
+let ac=null;
+function actx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f,t0,d,type,vol,f2){const a=actx();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}
+const pop=()=>tone(480,0,.16,'sine',.25,950);
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.4,'triangle',.18));
+const boop=()=>tone(320,0,.28,'sine',.14,210);
+
+/* suara bicara (bahasa Indonesia) */
+const synth=window.speechSynthesis||null;let voice=null;
+/* pilih suara Indonesia yang paling alami: suara natural/online dulu, lalu Google, lalu suara Indonesia apa saja */
+function pickVoice(){if(!synth)return;const id=synth.getVoices().filter(v=>/^id/i.test(v.lang)||/indones/i.test(v.name));
+  const score=v=>(/natural|neural|online|enhanced|premium/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(v.localService===false?1:0)+(/gadis|damayanti|female|wanita/i.test(v.name)?1:0);
+  voice=id.sort((a,b)=>score(b)-score(a))[0]||null}
+if(synth){pickVoice();try{synth.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+function say(t){return new Promise(res=>{
+  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  if(muted||!synth){setTimeout(fin,Math.min(1400,250+t.length*45));return}
+  try{
+    const busy=synth.speaking||synth.pending;if(busy)synth.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';if(voice)u.voice=voice;u.rate=.95;u.pitch=1.05;
+    u.onend=fin;u.onerror=fin;setTimeout(fin,900+t.length*100);
+    busy?setTimeout(()=>synth.speak(u),40):synth.speak(u);
+  }catch(e){fin()}
+})}
+function hush(){try{synth&&synth.cancel()}catch(e){}}
+const call=x=>`${sb(x.l)}... ${low(x)}!`;
+
+function show(id){for(const s of['start','game','end','voice'])$('#'+s).hidden=s!==id}
+function renderStars(){$('#stars').innerHTML=Array.from({length:SET().length},(_,i)=>starIc(i<st.round)).join('');const on=$('#stars').querySelectorAll('.on');on.forEach((e,i)=>{if(i<on.length-1)e.classList.remove('on')})}
+function renderSnd(){$('#snd').innerHTML=sndIc(muted);$('#snd').setAttribute('aria-label',muted?'Nyalakan suara':'Matikan suara')}
+function save(){window.claude?.hot?.snapshot?.(()=>({set:st.set,round:st.round,done:st.done,muted}))}
+function hop(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function confetti(){const cols=['#ff5a4e','#2f7df6','#ffd23f','#22b35e','#9b5de5','#ff8fb1'];for(let i=0;i<36;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.5+'s';d.style.setProperty('--x',(Math.random()*120-60)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+
+async function newRound(){
+  const g=++gen;phase='intro';
+  cur=SET()[st.round];target=rnd(cur.words);
+  renderStars();
+  const nOpt=st.round<2?2:3;
+  const others=shuffle(LETTERS.filter(l=>l!==cur)).slice(0,nOpt-1).map(l=>rnd(l.words));
+  const opts=shuffle([target,...others]);
+  const L=$('#letter');L.textContent=cur.ch;L.style.color=cur.col;L.setAttribute('aria-label',`Huruf ${cur.ch}, dengar lagi`);hop(L,'pop');
+  $('#prompt').innerHTML=`Huruf <b style="color:${cur.col}">${cur.ch}</b>`;
+  const P=$('#pics');P.classList.remove('show');P.classList.toggle('three',nOpt===3);
+  P.innerHTML=opts.map((x,i)=>`<button class="pic" style="--d:${i*120}ms" data-i="${LETTERS.indexOf(x.l)}" data-w="${x.l.words.indexOf(x)}" aria-label="${x.w}">${x.svg()}<span class="lbl">${word(x)}</span></button>`).join('');
+  await wait(300);if(g!==gen)return;
+  await say(`Huruf ${sb(cur)}.`);if(g!==gen)return;
+  await wait(200);if(g!==gen)return;
+  hop(L,'hop');$('#prompt').innerHTML=`<b style="color:${cur.col}">${cur.ch}</b>… ${word(target)}!`;
+  P.classList.add('show');phase='pick';
+  await say(call(target));if(g!==gen)return;
+  await wait(150);if(g!==gen)return;
+  if(phase==='pick')say(`Mana ${low(target)}?`);
+}
+
+async function finish(){
+  const g=++gen;phase='idle';
+  if(!st.done.includes(st.set))st.done.push(st.set);save();renderSets();
+  const ls=SET();$('#endtiles').innerHTML=tiles(ls);$('#endt').textContent=`Kamu sudah kenal ${ls.map(l=>l.ch).join(', ')}!`;
+  show('end');confetti();chime();
+  await say(`Hore! Kamu sudah kenal ${ls.map(sb).join(', ')}!`);if(g!==gen)return;
+}
+
+$('#pics').addEventListener('click',async e=>{
+  const b=e.target.closest('.pic');if(!b||b.disabled||phase!=='pick')return;
+  const x=LETTERS[+b.dataset.i].words[+b.dataset.w],g=++gen;
+  if(x===target){
+    phase='win';b.classList.add('right');pop();chime();confetti();st.round++;renderStars();save();
+    $('#pics').querySelectorAll('.pic').forEach(p=>{p.disabled=true;if(p!==b)p.classList.add('dim')});
+    hop($('#letter'),'hop');$('#prompt').innerHTML=`Hebat! <b style="color:${cur.col}">${cur.ch}</b>, ${word(target)}`;
+    await say(`Hebat! ${sb(cur)}, ${low(target)}!`);if(g!==gen)return;
+    await wait(700);if(g!==gen)return;
+    st.round>=SET().length?finish():newRound();
+  }else{
+    phase='oops';b.disabled=true;b.classList.add('wrong');boop();
+    await say(`Itu ${low(x)}. ${sb(x.l)}, ${low(x)}.`);if(g!==gen)return;
+    await wait(250);if(g!==gen)return;
+    phase='pick';hop($('#letter'),'hop');
+    await say(`Ayo cari ${call(target)}`);
+  }
+});
+
+$('#letter').addEventListener('click',()=>{
+  if(phase!=='pick'&&phase!=='oops')return;
+  hop($('#letter'),'hop');say(`${call(target)} Mana ${low(target)}?`);
+});
+
+function start(i){actx();if(i!==undefined&&i!==st.set){st.set=i;st.round=0}if(st.round>=SET().length)st.round=0;save();show('game');newRound()}
+$('#sets').addEventListener('click',e=>{const b=e.target.closest('.set');if(b)start(+b.dataset.s)});
+$('#pick').addEventListener('click',()=>{++gen;phase='idle';hush();show('start')});
+function renderVoice(){$('#vlist').innerHTML=LETTERS.map(l=>`<div class="vrow"><span class="ch" style="color:${l.col}">${l.ch}</span><div class="vopts">${VAR[l.ch].map(v=>`<button class="vopt${sb(l)===v?' on':''}" data-c="${l.ch}" data-v="${v}" aria-label="Huruf ${l.ch}, pilihan ${v}">${v}</button>`).join('')}</div></div>`).join('')}
+$('#vset').addEventListener('click',()=>{actx();renderVoice();show('voice')});
+$('#vback').addEventListener('click',()=>{hush();show('start')});
+$('#vlist').addEventListener('click',e=>{const b=e.target.closest('.vopt');if(!b)return;const l=BY[b.dataset.c];PICK[l.ch]=b.dataset.v;savePick();renderVoice();say(`${b.dataset.v}... ${low(l.words[0])}!`)});
+$('#vreset').addEventListener('click',()=>{PICK={};savePick();renderVoice()});
+$('#again').addEventListener('click',()=>{st.round=0;save();start()});
+$('#home').addEventListener('click',()=>{++gen;phase='idle';hush();show('start')});
+$('#snd').addEventListener('click',()=>{muted=!muted;if(muted)hush();else actx();renderSnd();save()});
+
+function boot(d){d=d||{};st.set=Math.min(Math.max(+d.set||0,0),SETS.length-1);st.round=Math.min(+d.round||0,SET().length);st.done=Array.isArray(d.done)?d.done.filter(n=>SETS[n]):[];renderSets();muted=!!d.muted;renderSnd();renderStars()}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
