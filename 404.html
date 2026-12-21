@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaman tidak ditemukan</title>
+<style>:root{color-scheme:dark}body{background:#16181d;color:#f3f1ec;font:18px/1.5 system-ui,sans-serif;padding:40px 20px;text-align:center}a{color:#ff8a7f}</style>
+<script>
+  // Alamat lama diteruskan ke alamat baru setelah repo ganti nama.
+  const PINDAH = { "hafiz-mewarnai": ["game-abang-hafiz", "mewarnai/"], "adu-penalti": ["game-ayah", "adu-penalti/"] };
+  const [, repo, ...sisa] = location.pathname.split("/");
+  if (PINDAH[repo]) location.replace("/" + PINDAH[repo][0] + "/" + (sisa.join("/") || PINDAH[repo][1]));
+</script>
+</head>
+<body><p>Halaman ini tidak ada.</p><p><a href="/">Ke beranda Redhood</a></p></body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Redhood</title>
-<meta name="claude:search" content="Halaman beranda gelap berisi kartu-kartu aplikasi dan game sederhana yang bisa dimainkan lewat web di HP maupun laptop: aplikasi mewarnai kendaraan dan game sepak bola adu penalti. Tiap kartu punya tangkapan layar, keterangan singkat dan tombol Buka. Mirip etalase atau portofolio aplikasi.">
+<meta name="claude:search" content="Halaman beranda gelap berisi kartu-kartu aplikasi dan game sederhana yang bisa dimainkan lewat web di HP maupun laptop: kelompok Game Abang Hafiz berisi aplikasi mewarnai dan game belajar anak (berhitung, huruf, kereta, warna, bentuk, parkiran), serta kelompok Game Ayah berisi game sepak bola adu penalti. Tiap kartu punya tangkapan layar, keterangan singkat dan tombol Buka. Mirip etalase atau portofolio aplikasi.">
 <style>:root{color-scheme:dark}</style>
 <meta name="description" content="Kumpulan aplikasi dan game sederhana buatan Redhood yang bisa dimainkan lewat web di HP maupun laptop.">
 <meta name="theme-color" content="#16181d">
@@ -28,7 +28,8 @@
   }
   h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
   .lead{color:var(--muted);font-size:16px;line-height:1.5;margin:6px 0 28px}
-  .count{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+  section+section{margin-top:40px}
+  .judul{font-size:22px;font-weight:800;margin-bottom:14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
   .card{
     display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
@@ -40,7 +41,7 @@
   .shot{aspect-ratio:4/3;width:100%;object-fit:cover;object-position:top;display:block;background:#0f1115}
   .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
   .tag{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-  h2{font-size:20px;font-weight:800}
+  h3{font-size:20px;font-weight:800}
   .desc{color:var(--muted);font-size:15px;line-height:1.45;flex:1}
   .btn{
     margin-top:10px;align-self:flex-start;background:var(--red);color:#fff;font-weight:800;
@@ -58,44 +59,62 @@
   </header>
   <p class="lead">Aplikasi dan game sederhana yang bisa dimainkan lewat web, di HP maupun laptop. Tanpa instal, tanpa login. Ketuk salah satu untuk mulai.</p>
 
-  <p class="count" id="count"></p>
-  <main class="grid" id="grid"></main>
+  <main id="daftar"></main>
 
   <footer>Dibuat oleh <a href="https://github.com/redhood-17">redhood-17</a></footer>
 
 </div>
 
 <script>
-  // Untuk menambah aplikasi baru, cukup tambah satu baris di daftar ini.
-  const APPS = [
+  // Untuk menambah game baru, cukup tambah satu baris di kelompoknya.
+  // folder = nama folder game di dalam repo kelompok itu.
+  const SITUS = "https://redhood-17.github.io/";
+  const KELOMPOK = [
     {
-      nama: "Hafiz Belajar Mewarnai",
-      jenis: "Aplikasi mewarnai",
-      ket: "Mewarnai 61 gambar kendaraan: mobil, truk, kereta, pesawat, kapal, sampai roket. Bisa pakai isi warna atau kuas.",
-      link: "https://redhood-17.github.io/hafiz-mewarnai/",
-      gambar: "img/mewarnai.jpg"
+      id: "hafiz", judul: "Game Abang Hafiz", repo: "hafiz-mewarnai",
+      isi: [
+        { nama: "Hafiz Belajar Mewarnai", folder: "mewarnai", gambar: "img/mewarnai.jpg", jenis: "Aplikasi mewarnai",
+          ket: "Mewarnai 61 gambar kendaraan: mobil, truk, kereta, pesawat, kapal, sampai roket. Bisa pakai isi warna atau kuas." },
+        { nama: "Hitung Bersama", folder: "hitung-bersama", gambar: "img/hitung.jpg", jenis: "Game belajar 3–4 tahun",
+          ket: "Ketuk apel, bebek, atau bintang sambil ikut menghitung, lalu pilih angka yang benar." },
+        { nama: "Huruf dan Gambar", folder: "huruf-gambar", gambar: "img/huruf.jpg", jenis: "Game belajar 3–4 tahun",
+          ket: "Mengenal huruf A sampai Z: lihat hurufnya, dengar katanya, lalu cari gambarnya." },
+        { nama: "Kereta Angka", folder: "kereta-angka", gambar: "img/kereta.jpg", jenis: "Game belajar 3–4 tahun",
+          ket: "Pasang gerbong ke tempat yang gambarnya sama: angka, binatang, kendaraan, atau buah. Tut tut!" },
+        { nama: "Pesawat Warna", folder: "pesawat-warna", gambar: "img/pesawat.jpg", jenis: "Game belajar 3–4 tahun",
+          ket: "Dengar warnanya, lalu arahkan pesawat ke balon yang benar. Ada tiga tingkat." },
+        { nama: "Monster Lapar", folder: "monster-lapar", gambar: "img/monster.jpg", jenis: "Game belajar 3–4 tahun",
+          ket: "Suapi monster dengan kue yang ia minta. Belajar bentuk dan besar kecil, sambil mengumpulkan stiker." },
+        { nama: "Parkiran Macet", folder: "parkiran-macet", gambar: "img/parkiran.jpg", jenis: "Game berpikir 4 tahun",
+          ket: "Ketuk mobil supaya keluar dari parkiran dengan urutan yang benar. Ada 20 level dan stiker kendaraan." }
+      ]
     },
     {
-      nama: "Adu Penalti",
-      jenis: "Game sepak bola",
-      ket: "Game sepak bola 3D: adu penalti melawan CPU dan tendangan bebas. Geser bola ke gawang, bisa melengkung.",
-      link: "https://redhood-17.github.io/adu-penalti/",
-      gambar: "img/penalti.jpg"
+      id: "ayah", judul: "Game Ayah", repo: "adu-penalti",
+      isi: [
+        { nama: "Adu Penalti", folder: "adu-penalti", gambar: "img/penalti.jpg", jenis: "Game sepak bola",
+          ket: "Game sepak bola 3D: adu penalti melawan CPU dan tendangan bebas. Geser bola ke gawang, bisa melengkung." }
+      ]
     }
   ];
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  document.getElementById("grid").innerHTML = APPS.map(a => `
-    <a class="card" href="${esc(a.link)}">
-      <img class="shot" src="${esc(a.gambar)}" alt="Tampilan ${esc(a.nama)}" loading="lazy">
-      <div class="body">
-        <span class="tag">${esc(a.jenis)}</span>
-        <h2>${esc(a.nama)}</h2>
-        <p class="desc">${esc(a.ket)}</p>
-        <span class="btn">Buka</span>
+  document.getElementById("daftar").innerHTML = KELOMPOK.map(k => `
+    <section id="${esc(k.id)}">
+      <h2 class="judul">${esc(k.judul)}</h2>
+      <div class="grid">${k.isi.map(a => `
+        <a class="card" href="${esc(SITUS + k.repo + "/" + a.folder + "/")}">
+          <img class="shot" src="${esc(a.gambar)}" alt="Tampilan ${esc(a.nama)}" loading="lazy">
+          <div class="body">
+            <span class="tag">${esc(a.jenis)}</span>
+            <h3>${esc(a.nama)}</h3>
+            <p class="desc">${esc(a.ket)}</p>
+            <span class="btn">Buka</span>
+          </div>
+        </a>`).join("")}
       </div>
-    </a>`).join("");
-  document.getElementById("count").textContent = APPS.length + " aplikasi";
+    </section>`).join("");
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script>
 </body>
 </html>
