@@ -8,5 +8,5 @@ Satu folder untuk satu game, masing-masing berdiri sendiri.
 - `img/`: gambar kartu, satu benda besar tanpa latar
 - `font/`: huruf Baloo 2 dan Doto (lisensi OFL)
 - `404.html`: meneruskan link lama ke folder baru
-- `game-abang-hafiz/`: mewarnai, hitung-bersama, huruf-gambar, kereta-angka, pesawat-warna, monster-lapar, parkiran-macet, sirkuit-balap
+- `game-abang-hafiz/`: mewarnai, hitung-bersama, huruf-gambar, kereta-angka, pesawat-warna, monster-lapar, parkiran-macet, sirkuit-balap, jalan-senja
 - `game-ayah/`: adu-penalti
