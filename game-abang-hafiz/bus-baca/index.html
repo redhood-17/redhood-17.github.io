@@ -326,10 +326,10 @@ async function kenalan(cek){
   await cek(jeda(250));
   // Cari gambar untuk bunyi
   const lain=acak(Object.keys(TAUT).filter(s=>!K.s.includes(s)));
-  const soal=acak(K.s);if(n<3)soal.push(soal[0]);
+  // Selalu urut dari suku kata pertama, supaya jendela bus terisi dari kiri: bu, lalu ku
+  const soal=K.s;gambarBus($('#bus'),K.s.map(()=>''));
   for(const s of soal){
     const i=K.s.indexOf(s),op=acak(n<3?[...K.s,lain.pop()]:K.s);
-    gambarBus($('#bus'),K.s.map(()=>''));
     pesan('Mana gambarnya?');panggung(`<button class="papan" style="--c:var(--s${i})" aria-label="${s}, dengar lagi">${s}</button><div class="baris">${op.map((x,j)=>kartu(TAUT[x],x,j,'polos t3')).join('')}</div>`);
     $('.papan').addEventListener('click',()=>{hop($('.papan'));diam();putar(s)});
     const tanya=ucap(...(s===soal[0]?['mana',s]:[s]));let salah=0;void tanya;
@@ -381,7 +381,8 @@ async function susun(cek){
   const n=K.s.length;let ada=0;
   gambarBus($('#bus'),K.s.map(()=>''));
   const lain=lv>1?[acak(Object.keys(TAUT).filter(s=>!K.s.includes(s)&&s[0]!==K.s[0][0]))[0]]:[];
-  let bl=acak([...K.s,...lain]);if(!lain.length&&bl[0]===K.s[0]&&Math.random()<.5)bl.reverse();
+  // balok berurutan dari kiri; pengecohnya di sela, tidak pernah paling kiri
+  const bl=[...K.s];if(lain.length)bl.splice(1+Math.random()*n|0,0,lain[0]);
   pesan('Susun katanya');
   panggung(`<div class="kartu polos" id="target" style="--l:min(56cqw,48cqh,250px)"><span class="gb">${gb(K.k)}</span></div><div class="baris">${bl.map((s,i)=>`<button class="blok ${bl.length>3?'b4':''} ${K.s.includes(s)?'w'+K.s.indexOf(s):''}" data-s="${s}" style="animation-delay:${150+i*110}ms" aria-label="${s}">${s}</button>`).join('')}</div>`);
   const g=gen;ucap('s_'+K.k).then(()=>{if(g===gen&&!ada)tunjuk($(`.blok[data-s="${K.s[0]}"]`),lv<2?300:5000)});
