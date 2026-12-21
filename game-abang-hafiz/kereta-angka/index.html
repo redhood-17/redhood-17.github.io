@@ -11,13 +11,19 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 canvas{display:block}
+/* tombol pulang ke beranda: merah, sama di semua game */
+.pulang{position:fixed;z-index:2;left:10px;top:10px;width:50px;height:50px;border-radius:16px;background:#e5352b;box-shadow:0 5px 0 #a81d1a;display:grid;place-items:center;flex:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.pulang[hidden]{display:none}.pulang:active{transform:translateY(4px) scale(.95)}.pulang:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.pulang svg{width:30px;height:30px;display:block}
 </style>
 </head>
 <body>
+<a class="pulang" id="pulang" href="https://redhood-17.github.io/#hafiz" aria-label="Pulang ke beranda"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#fff" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg></a>
 <canvas id="c" aria-label="Game Kereta Angka: pasang gerbong ke tempat yang gambarnya sama"></canvas>
 <script>
 "use strict";
 {
+const pulang = document.getElementById('pulang');
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1;
 const L = {};
@@ -1026,6 +1032,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   update(dt); draw();
+  if (pulang.hidden !== (state !== 'start')) pulang.hidden = state !== 'start'; // saat main, tombol rumah di kanvas kembali ke menu dulu
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', resize);

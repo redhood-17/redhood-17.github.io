@@ -18,6 +18,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 button:focus-visible{outline:4px solid var(--blue);outline-offset:4px;border-radius:16px}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .scr[hidden]{display:none}
+/* tombol pulang ke beranda: merah, sama di semua game */
+.pulang{position:fixed;z-index:6;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:52px;height:52px;border-radius:17px;background:#e5352b;box-shadow:0 5px 0 #a81d1a;display:grid;place-items:center;flex:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.pulang[hidden]{display:none}.pulang:active{transform:translateY(4px) scale(.95)}.pulang:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.pulang svg{width:31px;height:31px;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -63,6 +67,7 @@ h1{margin:0;font-size:clamp(40px,10.5vw,70px);line-height:1;font-weight:800;colo
 @keyframes pulse{50%{scale:1.06}}
 .tip{margin:0;font-size:16px;background:var(--mat);padding:6px 16px;border-radius:20px}
 </style>
+<a class="pulang" id="pulang" href="https://redhood-17.github.io/#hafiz" aria-label="Pulang ke beranda"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#fff" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg></a>
 <section id="start" class="scr">
   <h1>Huruf dan Gambar</h1>
   <p class="tip">Pilih hurufnya, lalu cari gambarnya. Nyalakan suara ya.</p>
@@ -261,7 +266,7 @@ function say(t){return new Promise(res=>{
 function hush(){try{synth&&synth.cancel()}catch(e){}}
 const call=x=>`${sb(x.l)}... ${low(x)}!`;
 
-function show(id){for(const s of['start','game','end','voice'])$('#'+s).hidden=s!==id}
+function show(id){for(const s of['start','game','end','voice'])$('#'+s).hidden=s!==id;$('#pulang').hidden=id!=='start'&&id!=='end'}
 function renderStars(){$('#stars').innerHTML=Array.from({length:SET().length},(_,i)=>starIc(i<st.round)).join('');const on=$('#stars').querySelectorAll('.on');on.forEach((e,i)=>{if(i<on.length-1)e.classList.remove('on')})}
 function renderSnd(){$('#snd').innerHTML=sndIc(muted);$('#snd').setAttribute('aria-label',muted?'Nyalakan suara':'Matikan suara')}
 function save(){window.claude?.hot?.snapshot?.(()=>({set:st.set,round:st.round,done:st.done,muted}))}

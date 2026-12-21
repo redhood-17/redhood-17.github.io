@@ -18,6 +18,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 button:focus-visible{outline:4px solid #0b57d0;outline-offset:4px;border-radius:16px}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .scr[hidden]{display:none}
+/* tombol pulang ke beranda: merah, sama di semua game */
+.pulang{position:fixed;z-index:6;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:52px;height:52px;border-radius:17px;background:#e5352b;box-shadow:0 5px 0 #a81d1a;display:grid;place-items:center;flex:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.pulang[hidden]{display:none}.pulang:active{transform:translateY(4px) scale(.95)}.pulang:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.pulang svg{width:31px;height:31px;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,6 +52,7 @@ button:focus-visible{outline:4px solid #0b57d0;outline-offset:4px;border-radius:
 
 <style>
 #start{justify-content:space-evenly;gap:12px;text-align:center;overflow-y:auto}
+@media(max-width:640px){#start{padding-top:calc(max(12px,env(safe-area-inset-top)) + 58px)}}
 h1{margin:0;font-size:clamp(42px,12vw,76px);line-height:1;font-weight:800;color:#fff;text-shadow:0 4px 0 #1564a8,0 8px 18px rgba(0,0,0,.2)}
 .tip{margin:0;font-size:17px;background:var(--mat);padding:6px 18px;border-radius:20px}
 .hero{width:min(92vw,46vh,440px);flex:none;animation:hover 3.4s ease-in-out infinite}
@@ -63,6 +68,7 @@ h1{margin:0;font-size:clamp(42px,12vw,76px);line-height:1;font-weight:800;color:
 .lvl.done .nm::after{content:" \2605";color:#e09a00}
 @media(max-height:480px){#start,#end{gap:6px}#start h1,#end h1{font-size:40px}#start .tip{display:none}#start .hero,#end .hero{width:36vh}.lvl{padding:6px 6px 4px}.lvl .bs{height:42px}.lvl .bs svg{flex-basis:36px}}
 </style>
+<a class="pulang" id="pulang" href="https://redhood-17.github.io/#hafiz" aria-label="Pulang ke beranda"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#fff" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg></a>
 <section id="start" class="scr">
   <h1>Pesawat Warna</h1>
   <div class="hero" id="hero"></div>
@@ -202,7 +208,7 @@ function hush(){talkN++;$('#ask').classList.remove('talk');try{synth&&synth.canc
 const order=()=>`Ambil balon ${COL[target].n}!`;
 
 /* tampilan */
-function show(id){for(const s of['start','game','end'])$('#'+s).hidden=s!==id}
+function show(id){for(const s of['start','game','end'])$('#'+s).hidden=s!==id;$('#pulang').hidden=id!=='start'&&id!=='end'}
 function renderLv(){$('#lvls').innerHTML=LV.map((l,i)=>`<button class="lvl${st.done.includes(i)?' done':''}" id="lv${i}" data-l="${i}"><span class="bs">${l.show.map(c=>mini(COL[c].c)).join('')}</span><span class="nm">${l.nm}</span><span class="ds">${l.n} balon</span></button>`).join('')}
 function renderSlots(fresh){$('#slots').innerHTML=Array.from({length:ROUNDS},(_,i)=>i<st.got.length?mini(COL[st.got[i]].c,fresh&&i===st.got.length-1?'new':''):slot).join('');$('#slots').setAttribute('aria-label',`${st.got.length} dari ${ROUNDS} balon`)}
 function renderSnd(){$('#snd').innerHTML=sndIc(muted);$('#snd').setAttribute('aria-label',muted?'Nyalakan suara':'Matikan suara')}
