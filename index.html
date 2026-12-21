@@ -67,11 +67,11 @@
 
 <script>
   // Untuk menambah game baru, cukup tambah satu baris di kelompoknya.
-  // folder = nama folder game di dalam repo kelompok itu.
+  // folder = nama folder di repo ini: folder kelompok, lalu folder game.
   const SITUS = "https://redhood-17.github.io/";
   const KELOMPOK = [
     {
-      id: "hafiz", judul: "Game Abang Hafiz", repo: "hafiz-mewarnai",
+      id: "hafiz", judul: "Game Abang Hafiz", folder: "game-abang-hafiz",
       isi: [
         { nama: "Hafiz Belajar Mewarnai", folder: "mewarnai", gambar: "img/mewarnai.jpg", jenis: "Aplikasi mewarnai",
           ket: "Mewarnai 61 gambar kendaraan: mobil, truk, kereta, pesawat, kapal, sampai roket. Bisa pakai isi warna atau kuas." },
@@ -90,7 +90,7 @@
       ]
     },
     {
-      id: "ayah", judul: "Game Ayah", repo: "adu-penalti",
+      id: "ayah", judul: "Game Ayah", folder: "game-ayah",
       isi: [
         { nama: "Adu Penalti", folder: "adu-penalti", gambar: "img/penalti.jpg", jenis: "Game sepak bola",
           ket: "Game sepak bola 3D: adu penalti melawan CPU dan tendangan bebas. Geser bola ke gawang, bisa melengkung." }
@@ -103,7 +103,7 @@
     <section id="${esc(k.id)}">
       <h2 class="judul">${esc(k.judul)}</h2>
       <div class="grid">${k.isi.map(a => `
-        <a class="card" href="${esc(SITUS + k.repo + "/" + a.folder + "/")}">
+        <a class="card" href="${esc(SITUS + k.folder + "/" + a.folder + "/")}">
           <img class="shot" src="${esc(a.gambar)}" alt="Tampilan ${esc(a.nama)}" loading="lazy">
           <div class="body">
             <span class="tag">${esc(a.jenis)}</span>
