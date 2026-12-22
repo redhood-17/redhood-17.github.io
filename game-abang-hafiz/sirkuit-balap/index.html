@@ -302,42 +302,96 @@ const c0=(x,y,r,f,m='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${m}/
 const p0=(d,f,m='')=>`<path d="${d}" fill="${f}" ${m}/>`;
 const both=s=>s+`<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
 const N='#23264a',ln=(w=4)=>`stroke="${N}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-// warna badan, terang, hiasan, sayap
+/* 8 mobil balap, masing-masing bentuknya beda: formula, GT, kumbang, monster, gokar, piring terbang, gelembung, muscle */
 const CAR=[
- {n:'Mobil merah',c:'#f5312f',h:'#ff8379',w:'#ffd23f',bay:'#ff9d8f'},
- {n:'Mobil biru',c:'#2f7df6',h:'#8dbbff',w:'#fff',bay:'#9cc6ff'},
- {n:'Mobil kuning',c:'#ffcf1f',h:'#fff0a0',w:'#23264a',bay:'#ffe79a'},
- {n:'Mobil hijau',c:'#35b84c',h:'#93e58f',w:'#ff8a2b',bay:'#a9e4a4'},
- {n:'Mobil jingga',c:'#ff8420',h:'#ffc07a',w:'#fff',bay:'#ffc995'},
- {n:'Mobil ungu',c:'#9a4fe8',h:'#d0a5ff',w:'#5fe0c8',bay:'#cfb1f5'},
- {n:'Mobil merah muda',c:'#ff6fb0',h:'#ffbcdb',w:'#fff',bay:'#ffc6df'},
- {n:'Mobil putih',c:'#f7f8ff',h:'#fff',w:'#23264a',bay:'#c3cbe2'}];
-const BODY='M50 5C29 5 20 15 18 33L13 72V124Q13 139 29 139H71Q87 139 87 124V72L82 33C80 15 71 5 50 5Z';
-const eye=(x,y,r,m,cl='#fff')=>m==1?p0(`M${x-r*.8} ${y}q${r*.8} ${r*.8} ${r*1.6} 0`,'none',ln(5)):c0(x,y,m==2?r*1.12:r,cl,ln(3.5))+c0(x,y-(m==2?0:r*.2),m==2?r*.32:r*.55,N)+c0(x-r*.25,y-r*(m==2?.1:.45),r*(m==2?.12:.2),'#fff');
-const EXTRA=[ // [di bawah badan, di atas badan sebelum wajah, wajah]
- m=>['',both(p0('M17 62Q30 74 25 88 37 84 34 102 24 116 14 122V72Z','#ffd23f',ln(3))),both(p0('M23 14L42 21','none',ln(5)))+mouth(m,'grin')],
- m=>['',both(p0('M15 66l17 13-8 4 11 20-20-14 8-4z','#fff',ln(3))),(m==1?'':both(c0(33,30,18,'none',`stroke="#ffd23f" stroke-width="5"`)))+mouth(m,'side')],
- m=>[both(p0('M36 12Q30-4 20-6','none',ln(4))+c0(19,-6,6,'#ff5a4d',ln(3))),both(q(13,82,17,9,2,N)+q(13,100,17,9,2,N)+q(13,118,17,9,2,N)),mouth(m,'smile')],
- m=>['',both(p0('M12 70L2 80l10 6-10 10 10 6-10 10 11 7z','#c9f56b',ln(3)))+c0(26,64,4,'#1f8a37')+c0(74,66,5,'#1f8a37'),mouth(m,'teeth')],
- m=>[both(p0('M20 26L12-2 42 9Z','#ff8420',ln(4))+p0('M23 17L19 6 32 11Z','#ffc7a0')),both(p0('M13 74l18 5-18 7zM13 94l18 5-18 7zM13 114l16 5-16 7z',N)),mouth(m,'cat')],
- m=>[both(p0('M27 16Q14 12 14-4 26-2 38 8Z','#5fe0c8',ln(4))),both(c0(23,80,5,'#d0a5ff')+c0(20,98,7,'#d0a5ff')+c0(25,117,5,'#d0a5ff')),mouth(m,'smile')],
- m=>['',both(p0('M24 110C10 98 12 86 20 87q4 1 4 5 1-4 5-5c8 0 9 12-5 23z','#ff2f6d',ln(2.5))),(m==1?'':both(p0('M20 24L11 18M24 16L17 8','none',ln(4))))+mouth(m,'smile')+p0('M50 8L34-1V15ZM50 8L66-1V15Z','#ff2f6d',ln(3))+c0(50,8,5,'#ffd23f',ln(3))],
- m=>[both(c0(23,10,12,N)),both(p0('M13 78Q34 84 26 104 18 112 13 112Z',N)+`<ellipse cx="33" cy="32" rx="19" ry="21" fill="${N}" transform="rotate(24 33 32)"/>`),mouth(m,'smile')]];
-function mouth(m,k){if(m==2)return `<ellipse cx="50" cy="56" rx="8" ry="9" fill="#7a1f3a" ${ln(3.5)}/>`;
-  if(k=='grin')return p0('M33 49Q50 54 67 49 65 67 50 67 35 67 33 49Z','#7a1f3a',ln(3.5))+p0('M36 51Q50 55 64 51L62 57Q50 60 38 57Z','#fff');
-  if(k=='teeth')return p0('M32 50Q50 58 68 50 66 66 50 66 34 66 32 50Z','#7a1f3a',ln(3.5))+p0('M38 53l4 7 4-6zM54 54l4 6 4-7z','#fff');
-  if(k=='cat')return p0('M45 47h10l-5 6z','#7a1f3a',ln(3))+p0('M50 53Q48 62 38 58M50 53Q52 62 62 58','none',ln(4))+both(p0('M27 54L14 51M27 59L15 62','none',ln(2.5)));
-  if(k=='side')return p0('M38 54Q54 64 65 51','none',ln(5));
-  return p0('M37 50Q50 53 63 50 61 65 50 65 39 65 37 50Z','#7a1f3a',ln(3.5))+p0('M43 60Q50 55 57 60 54 64 50 64 46 64 43 60Z','#ff7f9a')}
-function car(k,m=0){const C=CAR[k],X=EXTRA[k](m),dark=C.w==N;
-  return both(q(-1,22,22,33,8,N)+q(2,28,5,21,2,'#6b7094')+q(-3,96,25,36,9,N)+q(1,103,5,22,2,'#6b7094'))
-  +X[0]+p0(BODY,C.c,ln(5))+p0('M50 10C34 10 26 16 23 30 36 20 64 20 77 30 74 16 66 10 50 10Z',C.h,'opacity=".9"')
-  +X[1]
-  +p0('M23 74Q50 62 77 74L72 90Q50 83 28 90Z','#a9e8ff',ln(4))+p0('M32 75l8-3-4 13-5 1z','#fff','opacity=".8"')
-  +c0(50,109,18,'#fff',ln(4))+`<text x="50" y="118" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="26" fill="${N}">${k+1}</text>`
-  +q(3,131,94,15,6,C.w,ln(4.5))+q(3,131,94,15,6,'none',dark?'stroke="#6b7094" stroke-width="1.5"':'')+both(q(9,135,14,7,3,'#ff3b3b'))
-  +(k==5?eye(50,30,20,m,'#fffbe0'):both('')+eye(33,30,15,m)+eye(67,30,15,m))
-  +(k==7?'':both(`<ellipse cx="23" cy="51" rx="6" ry="4.500" fill="#ff5f8f" opacity=".55"/>`))+X[2]}
+ {n:'Mobil formula merah',c:'#f5312f',d:'#b8191f',h:'#ff9a90',w:'#ffd23f',bay:'#ff9d8f'},
+ {n:'Mobil GT biru',c:'#2f7df6',d:'#1a52bf',h:'#a6ccff',w:'#fff',bay:'#9cc6ff'},
+ {n:'Mobil kumbang kuning',c:'#ffcf1f',d:'#e09a00',h:'#fff3a8',w:N,bay:'#ffe79a'},
+ {n:'Mobil monster hijau',c:'#35b84c',d:'#1f8436',h:'#a8ec9e',w:'#c9f56b',bay:'#a9e4a4'},
+ {n:'Gokar macan jingga',c:'#ff8420',d:'#cc5200',h:'#ffc690',w:'#fff',bay:'#ffc995'},
+ {n:'Piring terbang ungu',c:'#9a4fe8',d:'#6526b5',h:'#d6b0ff',w:'#5fe0c8',bay:'#cfb1f5'},
+ {n:'Mobil gelembung merah muda',c:'#ff6fb0',d:'#d93f87',h:'#ffc8e1',w:'#fff',bay:'#ffc6df'},
+ {n:'Mobil panda putih',c:'#f7f8ff',d:'#c4cbe0',h:'#fff',w:N,bay:'#c3cbe2'}];
+const eye=(x,y,r,m,cl='#fff',lc=N)=>m==1?p0(`M${x-r*.8} ${y}q${r*.8} ${r*.8} ${r*1.6} 0`,'none',`stroke="${lc}" stroke-width="5" stroke-linecap="round"`):c0(x,y,m==2?r*1.12:r,cl,ln(3.5))+c0(x,y-(m==2?0:r*.2),m==2?r*.32:r*.55,N)+c0(x-r*.25,y-r*(m==2?.1:.45),r*(m==2?.12:.2),'#fff');
+const eyes2=(y,r,m,dx=17,cl,lc)=>eye(50-dx,y,r,m,cl,lc)+eye(50+dx,y,r,m,cl,lc);
+const blush=(y,dx=27)=>both(`<ellipse cx="${50-dx}" cy="${y}" rx="6" ry="4.500" fill="#ff5f8f" opacity=".6"/>`);
+const tire=(x,y,w,h)=>q(x,y,w,h,Math.min(w,h)*.36,N)+p0([...Array(Math.max(1,Math.floor((h-6)/7)))].map((_,i)=>`M${x+w*.22} ${y+6+i*7}H${x+w*.78}`).join(''),'none','stroke="#555a82" stroke-width="2.500" stroke-linecap="round"');
+// badan: tepi gelap, isi terang, kilap
+const shell=(d,C,s='.84 .97',o='50 72')=>{const[a,b]=o.split(' ');return p0(d,C.d,ln(5))+p0(d,C.c,`transform="translate(${a} ${b}) scale(${s}) translate(${-a} ${-b})"`)};
+const gloss=(d,w=5)=>p0(d,'none',`stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity=".75"`);
+const num=(k,x,y,r=12)=>c0(x,y,r,'#fff',ln(3.5))+`<text x="${x}" y="${(y+r*.52).toFixed(1)}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="${(r*1.45).toFixed(1)}" fill="${N}">${k+1}</text>`;
+const glass=(d,s=3.5)=>p0(d,'#a9e8ff',ln(s));
+function mouth(m,k,y=56){let s;
+  if(m==2)s=`<ellipse cx="50" cy="56" rx="8" ry="9" fill="#7a1f3a" ${ln(3.5)}/>`;
+  else if(k=='grin')s=p0('M33 49Q50 54 67 49 65 67 50 67 35 67 33 49Z','#7a1f3a',ln(3.5))+p0('M36 51Q50 55 64 51L62 57Q50 60 38 57Z','#fff');
+  else if(k=='teeth')s=p0('M32 50Q50 58 68 50 66 66 50 66 34 66 32 50Z','#7a1f3a',ln(3.5))+p0('M38 53l4 7 4-6zM54 54l4 6 4-7z','#fff');
+  else if(k=='cat')s=p0('M45 47h10l-5 6z','#7a1f3a',ln(3))+p0('M50 53Q48 62 38 58M50 53Q52 62 62 58','none',ln(4))+both(p0('M30 54L18 51M30 59L19 62','none',ln(2.500)));
+  else if(k=='side')s=p0('M38 54Q54 64 65 51','none',ln(5));
+  else s=p0('M37 50Q50 53 63 50 61 65 50 65 39 65 37 50Z','#7a1f3a',ln(3.5))+p0('M43 60Q50 55 57 60 54 64 50 64 46 64 43 60Z','#ff7f9a');
+  return y==56?s:`<g transform="translate(0 ${y-56})">${s}</g>`}
+const BOD={
+ f1:'M50 6C40 6 33 12 32 26L30 54Q20 60 20 74V120Q20 134 34 134H66Q80 134 80 120V74Q80 60 70 54L68 26C67 12 60 6 50 6Z',
+ gt:'M50 4C28 4 14 10 11 30L8 68V126Q8 142 26 142H74Q92 142 92 126V68L89 30C86 10 72 4 50 4Z',
+ bee:'M50 8C22 8 12 32 12 70S22 140 50 140 88 108 88 70 78 8 50 8Z',
+ mon:'M50 6C30 6 18 8 17 24L16 128Q16 140 30 140H70Q84 140 84 128L83 24C82 8 70 6 50 6Z',
+ kart:'M50 4C30 4 20 12 20 26V54Q20 64 30 64H70Q80 64 80 54V26C80 12 70 4 50 4Z',
+ ufo:'M50 4C22 4 6 22 6 52C6 78 18 92 28 100V128Q28 140 40 140H60Q72 140 72 128V100C82 92 94 78 94 52C94 22 78 4 50 4Z',
+ bub:'M50 10C24 10 14 26 14 50V108Q14 136 50 136T86 108V50C86 26 76 10 50 10Z',
+ mus:'M50 6C28 6 15 10 13 28L11 128Q11 142 28 142H72Q89 142 89 128L87 28C85 10 72 6 50 6Z'};
+const DRAW=[
+ (C,k,m)=> // formula: sayap depan-belakang, roda terbuka, helm pembalap
+  both(p0('M20 37H36M18 116H34','none',ln(6))+tire(0,22,20,30)+tire(-4,98,24,38))
+  +shell(BOD.f1,C,'.76 .97')+both(q(23,76,9,30,4,C.d,ln(3)))
+  +p0('M39 66H61V100Q61 108 50 108T39 100Z',N)+c0(50,82,12,'#fff',ln(3.5))+q(46,70,8,24,4,C.c)
+  +num(k,50,117,10)+q(6,128,88,17,5,C.w,ln(4))+both(q(4,124,9,25,3,N))
+  +q(4,1,92,13,5,C.w,ln(4))+both(q(1,-2,8,19,3,N))+gloss('M41 18Q44 12 50 11')
+  +eyes2(32,12,m,13)+mouth(m,'grin',53)+(m==1?'':both(p0('M28 14L44 20','none',ln(5)))),
+ (C,k,m)=> // GT: garis kembar, sayap belakang lebar, kacamata
+  both(tire(0,22,16,32)+tire(0,100,16,34))+shell(BOD.gt,C,'.86 .98')
+  +both(q(38,14,7,52,2,'#fff')+q(38,92,7,22,2,'#fff')+q(38,124,7,12,2,'#fff'))
+  +glass('M22 70Q50 60 78 70L72 88Q50 82 28 88Z')+gloss('M30 76L40 72',4)+p0('M28 116Q50 120 72 116L75 125Q50 129 25 125Z','#8fd4f5',ln(3))
+  +num(k,50,102,11)+both(q(20,124,6,8,1,N))+q(2,130,96,14,5,N)+q(9,133,82,5,2,'#555a82')
+  +both(`<ellipse cx="19" cy="14" rx="8" ry="5" fill="#fff6b0" ${ln(2.5)} transform="rotate(-24 19 14)"/>`)+gloss('M24 20Q30 12 40 10')
+  +(m==1?'':both(c0(33,32,18,'none','stroke="#ffd23f" stroke-width="5"'))+p0('M51 32H49','none','stroke="#ffd23f" stroke-width="5"'))+eyes2(32,14,m,17)+mouth(m,'side',54),
+ (C,k,m)=> // kumbang: badan bulat, garis hitam, sayap, sengat
+  both(p0('M38 14Q32-2 22-4','none',ln(4))+c0(21,-4,6,N)+tire(3,26,14,24)+tire(2,98,15,28))+p0('M43 137L50 150 57 137Z',N,ln(2))
+  +shell(BOD.bee,C,'.84 .96')+`<defs><clipPath id="kb"><path d="${BOD.bee}"/></clipPath></defs><g clip-path="url(#kb)">${q(0,92,100,11,0,N)+q(0,113,100,11,0,N)}</g>`
+  +both(`<ellipse cx="18" cy="96" rx="19" ry="11" fill="#e8f8ff" opacity=".9" ${ln(3)} transform="rotate(-30 18 96)"/><path d="M8 100Q16 92 28 90" fill="none" stroke="#9dcde4" stroke-width="2"/>`)
+  +glass('M29 74Q50 67 71 74L68 86Q50 83 32 86Z')+num(k,50,108,11)+gloss('M26 26Q32 16 44 13')
+  +eyes2(35,15,m,16)+mouth(m,'smile',57)+blush(52,30),
+ (C,k,m)=> // monster: ban raksasa, lampu atap, duri, gigi
+  both(tire(-6,16,26,40)+tire(-6,96,26,42))+shell(BOD.mon,C,'.84 .97')
+  +c0(28,72,4,C.d)+c0(73,76,5,C.d)+c0(27,108,4,C.d)+q(14,1,72,8,4,'#9aa1c2',ln(3))
+  +glass('M24 70Q50 62 76 70L72 84Q50 80 28 84Z')+q(28,87,44,8,4,N)+[35,45,55,65].map(x=>c0(x,91,3,'#ffe45c')).join('')
+  +num(k,50,104,10)+q(24,116,52,20,4,C.d,ln(3))+p0('M50 116l7 6-7 6-7-6zM50 126l6 5-6 5-6-5z',C.w,ln(2.500))
+  +gloss('M26 22Q30 14 42 12')+(m==1?'':both(p0('M20 14L42 20','none',ln(5))))+eyes2(32,14,m,17)+mouth(m,'teeth',54),
+ (C,k,m)=> // gokar macan: rangka terbuka, kursi, setir, pembalap
+  both(tire(2,16,18,26)+tire(-2,102,22,32))+q(18,40,64,94,14,'#555a82',ln(4))
+  +both(p0('M16 64Q12 66 12 74V112Q12 120 20 120H27V64Z',C.c,ln(3.5))+p0('M12 78l10 4-10 4zM12 96l10 4-10 4z',N))
+  +p0('M36 84H64V112Q64 122 50 122T36 112Z',N)+c0(50,94,13,'#fff',ln(3.5))+q(46,81,8,26,4,C.c)
+  +c0(50,73,9,'none',`stroke="${N}" stroke-width="4"`)+p0('M41 73H59','none',ln(3))
+  +q(58,118,18,14,4,'#9aa1c2',ln(3))+q(14,130,72,12,6,C.w,ln(3.5))+num(k,34,136,9)+c0(70,140,4,N)
+  +both(p0('M24 16L16-6 42 6Z',C.c,ln(4))+p0('M25 9L21-1 33 5Z','#ffc7a0'))+shell(BOD.kart,C,'.84 .9','50 34')
+  +both(p0('M20 32l11 3-11 4zM20 46l9 3-9 4z',N))+gloss('M30 14Q36 9 44 8',4)
+  +eyes2(23,11,m,14)+mouth(m,'cat',43),
+ (C,k,m)=> // piring terbang: tanpa roda, dua mata, kubah kaca, sirip
+  both(`<ellipse cx="38" cy="143" rx="7" ry="9" fill="#5fe0c8" opacity=".75"/>`+c0(38,140,3.5,'#fff')+p0('M28 104L4 134 30 128Z',C.w,ln(3.5))+p0('M40 8L32-5','none',ln(3.5))+c0(31,-6,5,C.w,ln(2.500)))
+  +shell(BOD.ufo,C,'.86 .95','50 66')+[[11,44],[13,60],[18,74]].map(([x,y])=>both(c0(x,y,4,'#ffe45c',ln(2)))).join('')
+  +`<ellipse cx="50" cy="95" rx="17" ry="14" fill="#bff6ec" ${ln(3.5)}/>`+gloss('M40 90Q43 84 50 83',4)+num(k,50,123,10)
+  +gloss('M22 28Q30 14 44 10')+eyes2(36,16,m,18,'#fffbe0')+mouth(m,'smile',66)+blush(60,33),
+ (C,k,m)=> // gelembung: atap kaca bulat, pita, hati, bulu mata
+  both(tire(6,30,14,22)+tire(6,98,14,24))+shell(BOD.bub,C,'.86 .97')
+  +both(`<g transform="translate(4 0)">${p0('M24 110C10 98 12 86 20 87q4 1 4 5 1-4 5-5c8 0 9 12-5 23z','#fff',ln(2.500))}</g>`)
+  +c0(50,92,22,'#d8f4ff',ln(4))+gloss('M36 88Q39 78 49 75',4)+num(k,50,94,11)
+  +p0('M50 122L35 113V131ZM50 122L65 113V131Z','#ff2f6d',ln(3))+c0(50,122,5,'#ffd23f',ln(3))
+  +gloss('M24 30Q30 18 42 15')+(m==1?'':both(p0('M20 26L12 20M25 18L19 10','none',ln(4))))+eyes2(34,14,m,17)+mouth(m,'smile',60)+blush(52,28),
+ (C,k,m)=> // panda muscle: telinga, totol hitam, knalpot kembar
+  both(c0(22,12,11,N)+tire(0,22,16,30)+tire(-4,100,22,36)+q(26,140,8,9,2,'#c3cbe2',ln(2.500)))+shell(BOD.mus,C,'.86 .98')
+  +both(`<ellipse cx="33" cy="34" rx="16" ry="19" fill="${N}" transform="rotate(24 33 34)"/>`+p0('M11 80Q28 86 23 104 18 112 11 112Z',N)+q(22,62,7,10,3,N))
+  +glass('M22 74Q50 64 78 74L73 90Q50 84 27 90Z')+q(26,90,48,28,10,N)+num(k,50,104,11)
+  +p0('M28 118Q50 122 72 118L75 127Q50 131 25 127Z','#8fd4f5',ln(3))+both(q(14,134,16,6,3,'#ff3b3b'))
+  +gloss('M30 16Q38 10 48 9')+eyes2(32,15,m,17,undefined,'#fff')+mouth(m,'smile',55)];
+function car(k,m=0){return DRAW[k](CAR[k],k,m)}
 const carSvg=(k,m=0,a='')=>`<svg viewBox="-6 -10 112 160" ${a}>${car(k,m)}</svg>`;
 
 /* piala */
