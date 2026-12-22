@@ -119,13 +119,8 @@ svg{display:block;overflow:visible}
 #voice .hd{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto 10px}
 #voice h2{margin:0;font-size:28px;line-height:1.1}
 #voice p{max-width:640px;margin:0 auto 12px;font-size:16px}
-#vlist{max-width:640px;margin:0 auto;display:grid;gap:8px}
-.vrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:6px 10px}
-.vrow .ch{font-size:34px;width:40px;flex:none;text-align:center;line-height:1;padding-top:.1em}
-.vopts{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-.vopt{min-width:54px;height:46px;padding:3px 12px 0;border-radius:22px;background:#efe6f7;font-size:18px;border:3px solid transparent}
-.vopt.on{border-color:var(--go);background:#dcf6e6}
-#vreset{display:block;margin:14px auto 0;background:#fff;border-radius:22px;padding:8px 20px 5px}
+#vlist{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px}
+.vopt{aspect-ratio:1;padding:6px 0 0;border-radius:22px;background:#fff;font-size:38px;line-height:1}
 </style>
 <main id="stage">
   <div id="bg" aria-hidden="true"></div>
@@ -138,7 +133,7 @@ svg{display:block;overflow:visible}
   <div id="lepas" aria-hidden="true"></div>
   <div id="sets"></div>
   <button id="lagi" class="besar" aria-label="Main lagi" hidden><svg viewBox="0 0 60 60"><path d="M17 11l32 19-32 19z" fill="#fff" stroke="#fff" stroke-width="9" stroke-linejoin="round"/></svg></button>
-  <button id="vset">Orang tua: atur suara huruf</button>
+  <button id="vset">Orang tua: dengar suara huruf</button>
   <div id="maju" hidden></div>
   <div id="bar">
     <a class="ic pulang" id="pulang" href="https://redhood-17.github.io/#hafiz" aria-label="Pulang ke beranda"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#fff" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg></a>
@@ -147,9 +142,8 @@ svg{display:block;overflow:visible}
 </main>
 <section id="voice" hidden>
   <div class="hd"><button class="ic" id="vback" aria-label="Kembali"><svg viewBox="0 0 50 50"><path d="M30 10L14 25l16 15M15 25h27" stroke="#7a3fc4" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><h2>Suara huruf</h2></div>
-  <p>Untuk orang tua: ketuk tiap pilihan untuk mendengar. Pilihan yang bertanda hijau dipakai di game. Bunyi bisa berbeda di tiap HP.</p>
+  <p>Untuk orang tua: ketuk huruf untuk mendengar bunyinya. Suaranya sama di semua HP.</p>
   <div id="vlist"></div>
-  <button id="vreset">Kembalikan ke awal</button>
 </section>
 <script>
 {
@@ -209,19 +203,30 @@ function seq(){if(!ac||ac.state!=='running'||muted)return;const n=now();if(nextT
     nextT+=sp;stp++}}
 const duck=v=>{if(ac)mus.gain.setTargetAtTime(v?.16:.5,now(),.12)};
 
-/* ---------- suara bicara bahasa Indonesia ---------- */
-const synth=window.speechSynthesis||null;let voice=null,talkN=0,utt=null;
-function pickVoice(){const all=synth.getVoices(),sc=v=>(/^id|indones/i.test(v.lang+' '+v.name)||/indones/i.test(v.name)?20:/^ms/i.test(v.lang)?8:-99)+(/natural|neural|online|enhanced|premium/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/gadis|damayanti|female|wanita/i.test(v.name)?1:0);
-  voice=all.filter(v=>sc(v)>0).sort((a,b)=>sc(b)-sc(a))[0]||null}
-if(synth){try{pickVoice();synth.addEventListener('voiceschanged',pickVoice)}catch(e){}}
-function say(t){const k=++talkN;return new Promise(res=>{let done=false;
-  const fin=()=>{if(done)return;done=true;if(k===talkN){bicaraUI(false);duck(false)}res()};
-  if(muted||!synth||document.hidden){setTimeout(fin,Math.min(1500,300+t.length*40));return}
-  try{const busy=synth.speaking||synth.pending;if(busy)synth.cancel();
-    const u=utt=new SpeechSynthesisUtterance(t);u.lang='id-ID';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.3;u.onend=fin;u.onerror=fin;
-    duck(true);bicaraUI(true);setTimeout(fin,1500+t.length*115);
-    busy?setTimeout(()=>{if(k===talkN)synth.speak(u)},50):synth.speak(u)}catch(e){fin()}})}
-function hush(){talkN++;bicaraUI(false);duck(false);try{synth&&synth.cancel()}catch(e){}}
+/* ---------- suara bicara bahasa Indonesia: rekaman di suara.mp3, jadi bunyinya sama di semua HP; KLIP = [mulai, lama] ---------- */
+const KLIP={"huruf a":[0.12,1.055],"huruf i":[1.295,1.055],"huruf u":[2.47,1.077],"huruf e":[3.668,0.973],"huruf o":[4.76,1.119],"huruf b":[5.999,0.75],"huruf c":[6.869,0.756],"huruf d":[7.745,0.728],"huruf f":[8.594,1.028],"huruf g":[9.741,0.779],"huruf h":[10.64,0.96],"huruf j":[11.721,0.988],"huruf k":[12.829,0.929],"huruf l":[13.878,1.013],"huruf m":[15.011,0.864],"huruf n":[15.994,1.055],"huruf p":[17.17,0.946],"huruf q":[18.236,0.971],"huruf r":[19.327,1.002],"huruf s":[20.45,1.119],"huruf t":[21.688,0.909],"huruf v":[22.718,0.693],"huruf w":[23.531,0.851],"huruf x":[24.502,1.14],"huruf y":[25.762,0.876],"huruf z":[26.758,0.738],"huruf-a":[27.616,0.362],"huruf-i":[28.098,0.526],"huruf-u":[28.744,0.493],"huruf-e":[29.357,0.496],"huruf-o":[29.974,0.535],"huruf-b":[30.628,0.429],"huruf-c":[31.177,0.429],"huruf-d":[31.726,0.408],"huruf-f":[32.254,0.504],"huruf-g":[32.878,0.41],"huruf-h":[33.408,0.566],"huruf-j":[34.094,0.393],"huruf-k":[34.607,0.39],"huruf-l":[35.117,0.422],"huruf-m":[35.658,0.378],"huruf-n":[36.156,0.612],"huruf-p":[36.888,0.481],"huruf-q":[37.489,0.581],"huruf-r":[38.19,0.416],"huruf-s":[38.726,0.644],"huruf-t":[39.49,0.393],"huruf-v":[40.003,0.371],"huruf-w":[40.494,0.465],"huruf-x":[41.078,0.677],"huruf-y":[41.875,0.385],"huruf-z":[42.381,0.35],"apel":[42.85,0.819],"ayam":[43.79,0.548],"ikan":[44.458,0.692],"itik":[45.27,0.612],"ular":[46.002,0.557],"ulat":[46.68,0.4],"es krim":[47.199,0.832],"ember":[48.151,0.637],"orang utan":[48.908,0.943],"obor":[49.971,0.561],"bola":[50.653,0.557],"ceri":[51.329,0.676],"daun":[52.125,0.76],"flamingo":[53.005,0.763],"gajah":[53.888,0.58],"harimau":[54.588,0.972],"jeruk":[55.68,0.494],"kucing":[56.294,0.813],"layangan":[57.227,0.831],"mobil":[58.177,0.597],"nanas":[58.895,0.757],"pisang":[59.771,0.605],"quran":[60.497,0.771],"rumah":[61.387,0.7],"semangka":[62.207,1.034],"topi":[63.362,0.63],"vas":[64.112,0.522],"wortel":[64.754,0.912],"xilofon":[65.787,1.001],"yoyo":[66.908,0.618],"zebra":[67.646,0.723],"mana apel?":[68.489,0.895],"mana ayam?":[69.504,0.925],"mana ikan?":[70.549,1.098],"mana itik?":[71.767,0.796],"mana ular?":[72.683,0.912],"mana ulat?":[73.715,0.757],"mana es krim?":[74.592,1.093],"mana ember?":[75.805,1.087],"mana orang utan?":[77.013,1.353],"mana obor?":[78.485,0.862],"mana bola?":[79.467,0.802],"mana ceri?":[80.39,1.038],"mana daun?":[81.548,0.854],"mana flamingo?":[82.522,1.136],"mana gajah?":[83.778,0.883],"mana harimau?":[84.781,1.095],"mana jeruk?":[85.996,0.805],"mana kucing?":[86.921,1.012],"mana layangan?":[88.053,0.986],"mana mobil?":[89.158,1.045],"mana nanas?":[90.324,1.027],"mana pisang?":[91.47,0.885],"mana quran?":[92.475,0.918],"mana rumah?":[93.513,0.921],"mana semangka?":[94.554,1.097],"mana topi?":[95.771,1.06],"mana vas?":[96.951,1.047],"mana wortel?":[98.117,1.134],"mana xilofon?":[99.372,1.113],"mana yoyo?":[100.605,1.014],"mana zebra?":[101.738,1.056],"itu apel":[102.915,0.924],"itu ayam":[103.958,0.936],"itu ikan":[105.014,1.035],"itu itik":[106.169,0.956],"itu ular":[107.245,0.85],"itu ulat":[108.214,0.845],"itu es krim":[109.179,1.106],"itu ember":[110.405,0.827],"itu orang utan":[111.352,1.17],"itu obor":[112.642,1.15],"itu bola":[113.912,0.834],"itu ceri":[114.866,0.855],"itu daun":[115.84,0.866],"itu flamingo":[116.826,1.063],"itu gajah":[118.009,0.867],"itu harimau":[118.996,1.208],"itu jeruk":[120.324,0.794],"itu kucing":[121.238,1.15],"itu layangan":[122.508,1.104],"itu mobil":[123.732,0.956],"itu nanas":[124.808,1.193],"itu pisang":[126.121,1.043],"itu quran":[127.284,0.865],"itu rumah":[128.268,1.034],"itu semangka":[129.423,1.245],"itu topi":[130.788,1.013],"itu vas":[131.921,1.074],"itu wortel":[133.115,1.059],"itu xilofon":[134.294,1.148],"itu yoyo":[135.562,1.073],"itu zebra":[136.754,1.007],"ayo cari":[137.881,0.821],"halo abang hafiz":[138.822,1.472],"hebat":[140.414,0.461],"ayo huruf berikutnya":[140.995,1.705],"hore":[142.82,0.635],"kamu sudah kenal huruf a i u e o":[143.575,3.364],"kamu sudah kenal huruf b c d f g":[147.059,3.407],"kamu sudah kenal huruf h j k l m":[150.586,3.086],"kamu sudah kenal huruf n p q r s":[153.792,3.317],"kamu sudah kenal huruf t v w x y z":[157.23,4.1]};
+const suara=(()=>{
+  let buf=null,gagal=false,N=0,hidup=[],lepas=null;
+  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext,urai=(b,hz)=>new Promise((y,n)=>{const p=new X(1,1,hz).decodeAudioData(b,y,n);p&&p.catch&&p.catch(n)});
+  const siap=fetch('suara.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>urai(b.slice(0),22050).catch(()=>urai(b,44100))).then(b=>{buf=b}).catch(()=>{gagal=true});
+  const kunci=s=>{const m=s.match(/^([A-Z])\.+$/);return m?'huruf-'+m[1].toLowerCase():s.toLowerCase().replace(/[^a-z\- ]/g,'').replace(/\s+/g,' ').trim()+(s.endsWith('?')?'?':'')};
+  const potong=t=>(t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  const lihat=t=>potong(t).filter(s=>!KLIP[kunci(s)]);
+  /* cadangan kalau rekaman tidak bisa dimuat: suara HP, hanya bila ada suara Indonesia */
+  const cadangan=(t,beres)=>{const S=window.speechSynthesis,v=S&&S.getVoices().find(v=>/^(id|in)([-_]|$)/i.test(v.lang));if(!v)return 300;const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.voice=v;u.rate=.9;u.onend=u.onerror=beres;S.speak(u);return 1500+t.length*115};
+  function diam(){N++;for(const[n,g]of hidup)try{g.gain.setTargetAtTime(0,g.context.currentTime,.015);n.stop(g.context.currentTime+.08)}catch(e){}hidup=[];try{gagal&&window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(lepas){const f=lepas;lepas=null;f()}}
+  function main(t,ac,keluar){diam();const n=N;return new Promise(res=>{lepas=res;const beres=()=>{if(n===N){lepas=null;res()}};
+    Promise.race([siap,new Promise(r=>setTimeout(r,4000))]).then(()=>{if(n!==N)return;let lama=300;
+      try{if(!ac||!buf||lihat(t).length){gagal=true;lama=cadangan(t,beres)}
+        else{let w=ac.currentTime+.02;const w0=w;for(const s of potong(t)){const[a,d]=KLIP[kunci(s)],b=ac.createBufferSource(),g=ac.createGain();b.buffer=buf;b.connect(g);g.connect(keluar);b.start(w,Math.max(0,a-.03),d+.07);hidup.push([b,g]);w+=d+(/\.\.\.$/.test(s)?.3:.16)}lama=(w-w0)*1000-60}}catch(e){}
+      setTimeout(beres,lama)})})}
+  return{main,diam,lihat,siap}})();
+let talkN=0;
+function say(t){const k=++talkN;
+  if(muted||document.hidden){suara.diam();return wait(Math.min(1500,300+t.length*40))}
+  audio();const p=suara.main(t,ac,mas);duck(true);bicaraUI(true);
+  return p.then(()=>{if(k===talkN){bicaraUI(false);duck(false)}})}
+function hush(){talkN++;bicaraUI(false);duck(false);suara.diam()}
 
 
 const gerak=(e,c)=>{e.className='';if(c){void e.offsetWidth;e.className=c}},ulang=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
@@ -340,14 +345,7 @@ const LETTERS=[
 const BY=Object.fromEntries(LETTERS.map(l=>[l.ch,l]));
 /* kelompok huruf, satu kelompok satu kali main */
 const SETS=[['Vokal','AIUEO'],['Konsonan 1','BCDFG'],['Konsonan 2','HJKLM'],['Konsonan 3','NPQRS'],['Konsonan 4','TVWXYZ']].map(([nm,s])=>({nm,ls:[...s].map(c=>BY[c])}));
-/* cara menyebut nama huruf: tiap huruf punya beberapa cara tulis untuk suara HP, orang tua memilih yang bunyinya benar di halaman Suara huruf */
-const VAR={A:['A','a'],I:['i','I'],U:['U','u'],E:['ee','è','e','E'],O:['O','o'],
-  B:['bé','be','B'],C:['cé','ce','C'],D:['dé','de','D'],F:['èf','ef','F'],G:['gé','ge','G'],H:['ha','H'],J:['jé','je','J'],K:['ka','K'],
-  L:['èl','el','L'],M:['èm','em','M'],N:['èn','en','N'],P:['pé','pe','P'],Q:['ki','Q'],R:['èr','er','R'],S:['ès','es','S'],T:['té','te','T'],
-  V:['fé','vé','V'],W:['wé','we','W'],X:['èks','eks','X'],Y:['yé','ye','Y'],Z:['zèt','zet','Z']};
-let PICK={};try{PICK=JSON.parse(localStorage.getItem('hg-sebut')||'{}')||{}}catch(e){}
-function savePick(){try{localStorage.setItem('hg-sebut',JSON.stringify(PICK))}catch(e){}}
-const sb=l=>(VAR[l.ch]||[]).includes(PICK[l.ch])?PICK[l.ch]:(VAR[l.ch]?.[0]??l.ch);
+const sb=l=>l.ch;
 LETTERS.forEach(l=>l.words.forEach(x=>x.l=l));
 /* gerakan tiap gambar saat ditemukan */
 const GERAK={Bola:'guling',Jeruk:'guling',Yoyo:'guling',Ceri:'guling',Mobil:'jalan',Layangan:'terbang',Daun:'terbang',Flamingo:'lompat',Quran:'layang'};
@@ -394,14 +392,14 @@ async function siap(){
 
 $('#gels').addEventListener('click',async e=>{const b=e.target.closest('.gel');if(!b||b.disabled||phase!=='pilih')return;audio();idle=0;const x=LETTERS[+b.dataset.i].words[+b.dataset.w],g=++gen,r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   if(x!==target){phase='salah';salah++;fx.boop();laku('h-geleng');b.disabled=true;b.insertAdjacentHTML('beforeend',`<em>${x.w}</em>`);b.animate([{translate:'0'},{translate:'-12px'},{translate:'12px'},{translate:'-8px'},{translate:'0'}],{duration:420});
-    await Promise.all([say(`Itu ${low(x)}. ${sb(x.l)}, ${low(x)}.`),wait(900)]);if(g!==gen)return;fx.siut();b.animate([{translate:'0 0',opacity:1},{translate:`${rnd(-60,60)}px -90vh`,opacity:.6}],{duration:900,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});
-    await wait(350);if(g!==gen)return;phase='pilih';laku('h-lompat');setTimeout(()=>{if(g===gen&&phase==='pilih')laku('h-napas')},650);if(salah>1)$$('.gel').forEach(q=>q.setAttribute('class','gel'+(LETTERS[+q.dataset.i].words[+q.dataset.w]===target?' petunjuk':'')));await say(`Ayo cari ${call(target)}`);return}
+    await Promise.all([say(`Itu ${low(x)}. ${sb(x.l)}... ${low(x)}!`),wait(900)]);if(g!==gen)return;fx.siut();b.animate([{translate:'0 0',opacity:1},{translate:`${rnd(-60,60)}px -90vh`,opacity:.6}],{duration:900,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});
+    await wait(350);if(g!==gen)return;phase='pilih';laku('h-lompat');setTimeout(()=>{if(g===gen&&phase==='pilih')laku('h-napas')},650);if(salah>1)$$('.gel').forEach(q=>q.setAttribute('class','gel'+(LETTERS[+q.dataset.i].words[+q.dataset.w]===target?' petunjuk':'')));await say(`Ayo cari... ${call(target)}`);return}
   /* benar: gelembung meletus, gambarnya melompat ke samping huruf */
   phase='benar';dancing=true;fx.letus();kilau(cx,cy,['#fff','#bfeeff','#ffc3e2',cur.col],20);cincin(cx,cy,r.width*1.300);
   $$('.gel').forEach(q=>{if(q!==b)q.animate([{translate:'0 0',opacity:1},{translate:`${rnd(-40,40)}px -80vh`,opacity:0}],{duration:800,easing:'ease-in',fill:'forwards'});else q.style.visibility='hidden'});
   const s=Math.min(HL.h*.62,port?W*.42:W*.22),o=document.createElement('div'),dx=port?W*.2:W*.16;o.style.cssText=`position:absolute;left:0;top:0;width:${s}px;height:${s}px`;o.innerHTML=`<div class="g">${x.svg()}</div>`;$('#lepas').append(o);
   $('#huruf').animate([{translate:'0'},{translate:`${-dx}px`}],{duration:500,easing:'cubic-bezier(.3,1.3,.5,1)',fill:'forwards'});
-  tulis(x.w,0,cur.col);const ucap=say(`Hebat! ${sb(cur)}, ${low(target)}!`);await lempar(o,[cx-s/2,cy-s/2],[HL.x+HL.w/2+dx*(port?1:.9)-s/2,ty+20-s],H*.16,620,{putar:x.w==='Quran'?0:360});if(g!==gen)return;
+  tulis(x.w,0,cur.col);const ucap=say(`Hebat! ${sb(cur)}... ${low(target)}!`);await lempar(o,[cx-s/2,cy-s/2],[HL.x+HL.w/2+dx*(port?1:.9)-s/2,ty+20-s],H*.16,620,{putar:x.w==='Quran'?0:360});if(g!==gen)return;
   fx.buk();fx.chime();o.firstChild.className='g g-'+(GERAK[x.w]||'lompat');laku('h-joget');confetti(x.w==='Quran'?null:[`<g transform="translate(-28 -28) scale(.56)">${x.svg().replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`],30);st.round++;maju(true);
   await Promise.all([ucap,wait(2500)]);if(g!==gen)return;
   await tirai(HL.x+HL.w/2,HL.y+HL.h/2,()=>{if(g!==gen)return;$('#huruf').getAnimations().forEach(a=>a.cancel());st.round>=SET().length?selesai():siap()},cur.col)});
@@ -414,15 +412,14 @@ function keDepan(judul,ls){
   $('#baris').innerHTML=(ls||[...'ABCDE'].map(c=>BY[c])).map((l,i)=>`<span style="--i:${i}">${hurufHidup(l.ch,l.col)}</span>`).join('');
   $('#sets').innerHTML=SETS.map((s,i)=>`<button class="set" data-s="${i}" style="--d:${i*.07}s;--k:${KS[i][0]};--k2:${KS[i][1]}" aria-label="${s.nm}: ${s.ls.map(l=>l.ch).join(' ')}">${s.ls.map((l,j)=>`<i style="--i:${j}">${l.ch}</i>`).join('')}</button>`).join('');
   $('#huruf').hidden=$('#menu').hidden=$('#maju').hidden=true;$('#title').hidden=$('#baris').hidden=$('#pulang').hidden=false;$('#sets').hidden=$('#vset').hidden=!!ls;$('#lagi').hidden=!ls;setStage();layout()}
-function selesai(){const ls=SET();st.round=0;keDepan(['Hore,','Pintar!'],ls);$('#menu').hidden=false;$('#pulang').hidden=true;dancing=true;fx.yay();confetti(null,50);say(`Hore! Kamu sudah kenal ${ls.map(sb).join(', ')}!`)}
+function selesai(){const ls=SET();st.round=0;keDepan(['Hore,','Pintar!'],ls);$('#menu').hidden=false;$('#pulang').hidden=true;dancing=true;fx.yay();confetti(null,50);say(`Hore! Kamu sudah kenal huruf ${ls.map(sb).join(', ')}!`)}
 function masuk(e,warna){const r=e.getBoundingClientRect();audio();fx.boing();tirai(r.left+r.width/2,r.top+r.height/2,()=>{mode='main';scene=LAT[st.set];$('#title').hidden=$('#sets').hidden=$('#vset').hidden=$('#baris').hidden=$('#pulang').hidden=$('#lagi').hidden=true;$('#menu').hidden=$('#maju').hidden=false;setStage();siap()},warna)}
 $('#sets').addEventListener('click',e=>{const b=e.target.closest('.set');if(!b)return;st={set:+b.dataset.s,round:0};say(`Halo, ${ANAK}!`);masuk(b,KS[st.set][0])});
 $('#lagi').addEventListener('click',e=>{st.set=(st.set+1)%SETS.length;st.round=0;say('Ayo, huruf berikutnya!');masuk(e.currentTarget,'#1fae5a')});
 $('#menu').addEventListener('click',()=>{audio();fx.pop();hush();dancing=false;keDepan(['Huruf dan','Gambar'])});
-function daftarSuara(){$('#vlist').innerHTML=LETTERS.map(l=>`<div class="vrow"><span class="ch" style="color:${l.col}">${l.ch}</span><div class="vopts">${VAR[l.ch].map(v=>`<button class="vopt${sb(l)===v?' on':''}" data-c="${l.ch}" data-v="${v}" aria-label="Huruf ${l.ch}, pilihan ${v}">${v}</button>`).join('')}</div></div>`).join('')}
+function daftarSuara(){$('#vlist').innerHTML=LETTERS.map(l=>`<button class="vopt" data-c="${l.ch}" style="color:${l.col}" aria-label="Dengar huruf ${l.ch}">${l.ch}</button>`).join('')}
 $('#vset').addEventListener('click',()=>{audio();daftarSuara();$('#voice').hidden=false});$('#vback').addEventListener('click',()=>{hush();$('#voice').hidden=true});
-$('#vlist').addEventListener('click',e=>{const b=e.target.closest('.vopt');if(!b)return;const l=BY[b.dataset.c];PICK[l.ch]=b.dataset.v;savePick();const y=$('#voice').scrollTop;daftarSuara();$('#voice').scrollTop=y;say(`${b.dataset.v}... ${low(l.words[0])}!`)});
-$('#vreset').addEventListener('click',()=>{PICK={};savePick();daftarSuara()});
+$('#vlist').addEventListener('click',e=>{const b=e.target.closest('.vopt');if(b)say(call(BY[b.dataset.c].words[0]))});
 const spk=m=>`<svg viewBox="0 0 50 50"><path d="M6 18h9L27 8v34L15 32H6z" fill="${m?'#a59bb3':'#7a3fc4'}" stroke="${m?'#a59bb3':'#7a3fc4'}" stroke-width="4" stroke-linejoin="round"/>${m?'<path d="M34 18l12 14M46 18L34 32" stroke="#e5304a" stroke-width="5.500" stroke-linecap="round"/>':'<path d="M34 18q5 7 0 14M40 11q10 14 0 28" stroke="#7a3fc4" stroke-width="4.500" stroke-linecap="round" fill="none"/>'}</svg>`;
 function drawMute(){$('#mute').innerHTML=spk(muted);$('#mute').setAttribute('aria-label',muted?'Nyalakan suara':'Matikan suara')}
 $('#mute').addEventListener('click',()=>{muted=!muted;audio();if(ac)mas.gain.setTargetAtTime(muted?0:1,now(),.02);if(muted)hush();drawMute()});

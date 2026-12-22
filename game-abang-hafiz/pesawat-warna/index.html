@@ -189,19 +189,30 @@ function seq(){if(!ac||ac.state!=='running'||muted)return;const n=now();if(nextT
     nextT+=sp;stp++}}
 const duck=v=>{if(ac)mus.gain.setTargetAtTime(v?.16:.5,now(),.12)};
 
-/* ---------- suara bicara bahasa Indonesia ---------- */
-const synth=window.speechSynthesis||null;let voice=null,talkN=0,utt=null;
-function pickVoice(){const all=synth.getVoices(),sc=v=>(/^id|indones/i.test(v.lang+' '+v.name)||/indones/i.test(v.name)?20:/^ms/i.test(v.lang)?8:-99)+(/natural|neural|online|enhanced|premium/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/gadis|damayanti|female|wanita/i.test(v.name)?1:0);
-  voice=all.filter(v=>sc(v)>0).sort((a,b)=>sc(b)-sc(a))[0]||null}
-if(synth){try{pickVoice();synth.addEventListener('voiceschanged',pickVoice)}catch(e){}}
-function say(t){const k=++talkN;return new Promise(res=>{let done=false;
-  const fin=()=>{if(done)return;done=true;if(k===talkN){bicaraUI(false);duck(false)}res()};
-  if(muted||!synth||document.hidden){setTimeout(fin,Math.min(1500,300+t.length*40));return}
-  try{const busy=synth.speaking||synth.pending;if(busy)synth.cancel();
-    const u=utt=new SpeechSynthesisUtterance(t);u.lang='id-ID';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.3;u.onend=fin;u.onerror=fin;
-    duck(true);bicaraUI(true);setTimeout(fin,1500+t.length*115);
-    busy?setTimeout(()=>{if(k===talkN)synth.speak(u)},50):synth.speak(u)}catch(e){fin()}})}
-function hush(){talkN++;bicaraUI(false);duck(false);try{synth&&synth.cancel()}catch(e){}}
+/* ---------- suara bicara bahasa Indonesia: rekaman di suara.mp3, jadi bunyinya sama di semua HP; KLIP = [mulai, lama] ---------- */
+const KLIP={"halo abang hafiz":[0.12,1.472],"ayo terbang lagi":[1.712,1.292],"hebat":[3.123,0.461],"hore":[3.704,0.635],"abang hafiz mengambil semua balon":[4.459,2.505],"ambil balon merah":[7.084,1.074],"ambil balon kuning":[8.278,1.241],"ambil balon biru":[9.639,1.285],"ambil balon hijau":[11.045,1.247],"ambil balon oranye":[12.412,1.316],"ambil balon ungu":[13.848,1.222],"ambil balon merah muda":[15.19,1.488],"ambil balon cokelat":[16.797,1.169],"ambil balon hitam":[18.086,1.354],"ambil balon putih":[19.56,1.235],"itu balon merah":[20.915,1.203],"itu balon kuning":[22.238,1.264],"itu balon biru":[23.622,1.194],"itu balon hijau":[24.936,1.354],"itu balon oranye":[26.41,1.41],"itu balon ungu":[27.94,1.191],"itu balon merah muda":[29.251,1.419],"itu balon cokelat":[30.79,1.188],"itu balon hitam":[32.098,1.289],"itu balon putih":[33.508,1.263],"balon merah":[34.89,0.796],"balon kuning":[35.807,1.124],"balon biru":[37.05,1.15],"balon hijau":[38.321,0.959],"balon oranye":[39.4,1.04],"balon ungu":[40.56,0.939],"balon merah muda":[41.619,1.195],"balon cokelat":[42.934,0.815],"balon hitam":[43.869,1.017],"balon putih":[45.006,1.18]};
+const suara=(()=>{
+  let buf=null,gagal=false,N=0,hidup=[],lepas=null;
+  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext,urai=(b,hz)=>new Promise((y,n)=>{const p=new X(1,1,hz).decodeAudioData(b,y,n);p&&p.catch&&p.catch(n)});
+  const siap=fetch('suara.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>urai(b.slice(0),22050).catch(()=>urai(b,44100))).then(b=>{buf=b}).catch(()=>{gagal=true});
+  const kunci=s=>{const m=s.match(/^([A-Z])\.+$/);return m?'huruf-'+m[1].toLowerCase():s.toLowerCase().replace(/[^a-z\- ]/g,'').replace(/\s+/g,' ').trim()+(s.endsWith('?')?'?':'')};
+  const potong=t=>(t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  const lihat=t=>potong(t).filter(s=>!KLIP[kunci(s)]);
+  /* cadangan kalau rekaman tidak bisa dimuat: suara HP, hanya bila ada suara Indonesia */
+  const cadangan=(t,beres)=>{const S=window.speechSynthesis,v=S&&S.getVoices().find(v=>/^(id|in)([-_]|$)/i.test(v.lang));if(!v)return 300;const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.voice=v;u.rate=.9;u.onend=u.onerror=beres;S.speak(u);return 1500+t.length*115};
+  function diam(){N++;for(const[n,g]of hidup)try{g.gain.setTargetAtTime(0,g.context.currentTime,.015);n.stop(g.context.currentTime+.08)}catch(e){}hidup=[];try{gagal&&window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(lepas){const f=lepas;lepas=null;f()}}
+  function main(t,ac,keluar){diam();const n=N;return new Promise(res=>{lepas=res;const beres=()=>{if(n===N){lepas=null;res()}};
+    Promise.race([siap,new Promise(r=>setTimeout(r,4000))]).then(()=>{if(n!==N)return;let lama=300;
+      try{if(!ac||!buf||lihat(t).length){gagal=true;lama=cadangan(t,beres)}
+        else{let w=ac.currentTime+.02;const w0=w;for(const s of potong(t)){const[a,d]=KLIP[kunci(s)],b=ac.createBufferSource(),g=ac.createGain();b.buffer=buf;b.connect(g);g.connect(keluar);b.start(w,Math.max(0,a-.03),d+.07);hidup.push([b,g]);w+=d+(/\.\.\.$/.test(s)?.3:.16)}lama=(w-w0)*1000-60}}catch(e){}
+      setTimeout(beres,lama)})})}
+  return{main,diam,lihat,siap}})();
+let talkN=0;
+function say(t){const k=++talkN;
+  if(muted||document.hidden){suara.diam();return wait(Math.min(1500,300+t.length*40))}
+  audio();const p=suara.main(t,ac,mas);duck(true);bicaraUI(true);
+  return p.then(()=>{if(k===talkN){bicaraUI(false);duck(false)}})}
+function hush(){talkN++;bicaraUI(false);duck(false);suara.diam()}
 
 
 const gerak=(e,c)=>{e.className='';if(c){void e.offsetWidth;e.className=c}},ulang=(e,c)=>{e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)};
@@ -275,7 +286,7 @@ let st={lv:0,got:[]},gen=0,phase='idle',mode='home',target=0,salah=0,pernah=fals
 const ajak=()=>`Ambil balon ${COL[target].n}!`;
 function maju(baru){$('#maju').innerHTML=Array.from({length:RONDE},(_,i)=>i<st.got.length?mini(COL[st.got[i]].c,baru&&i===st.got.length-1?'new':''):lubang).join('');$('#maju').setAttribute('aria-label',`${st.got.length} dari ${RONDE} balon`)}
 /* contoh warna hanya muncul kalau suara tidak bisa dipakai, supaya anak tetap belajar mendengar */
-function contoh(){$('#asksw').innerHTML=(phase==='pick'||phase==='oops')&&(muted||!synth||!voice)?mini(COL[target].c):''}
+function contoh(){$('#asksw').innerHTML=(phase==='pick'||phase==='oops')&&muted?mini(COL[target].c):''}
 
 /* ---------- terbang: posisi balon dan pesawat ---------- */
 const sky=$('#sky'),pEl=$('#plane'),hand=$('#hand');pEl.innerHTML=`<svg class="hidup" viewBox="0 0 140 92" aria-hidden="true">${planeG}</svg>`;
@@ -348,7 +359,7 @@ function depan(judul,cs){gen++;mode='home';phase='idle';fly=null;drag=null;bs.fo
   $('#title').innerHTML=`<svg viewBox="0 0 400 220"><g transform="rotate(-3 200 110)"><text x="200" y="82">${judul[0]}</text><text class="l2" x="200" y="180">${judul[1]}</text></g></svg>`;$('#hias').innerHTML=rombongan(cs||[0,1,2,3,5].map(i=>COL[i].c));
   const K=[['#1fae5a','#117a3c','Mudah'],['#2f7dff','#1c55b8','Sedang'],['#8a3fd1','#5f2496','Pintar']];$('#lvls').innerHTML=LV.map((l,i)=>`<button class="lvl" data-l="${i}" style="--k:${K[i][0]};--k2:${K[i][1]};--d:${i*.08}s" aria-label="${K[i][2]}, ${l.n} balon"><span class="bs">${l.show.map((c,j)=>mini(COL[c].c,'',j)).join('')}</span><b>${K[i][2]}</b></button>`).join('');
   sky.hidden=$('#ask').hidden=$('#maju').hidden=true;$('#title').hidden=$('#hias').hidden=false;$('#lvls').hidden=!!cs;$('#lagi').hidden=!cs;$('#menu').hidden=!cs;$('#pulang').hidden=!!cs;layout()}
-function selesai(){const ns=st.got.map(i=>COL[i].n),cs=st.got.map(i=>COL[i].c),d=ns.slice(0,-1).join(', ')+' dan '+ns[ns.length-1];depan(['Hore,','Pintar!'],cs);dancing=true;fx.yay();confetti(cs.map(c=>`<g transform="translate(-26 -28) scale(.52)">${badan(c)}</g>`),50);say(`Hore! ${ANAK} mengambil balon ${d}!`)}
+function selesai(){const cs=st.got.map(i=>COL[i].c);depan(['Hore,','Pintar!'],cs);dancing=true;fx.yay();confetti(cs.map(c=>`<g transform="translate(-26 -28) scale(.52)">${badan(c)}</g>`),50);say(`Hore! ${ANAK} mengambil semua balon!`)}
 function masuk(e,w){const r=e.getBoundingClientRect();audio();fx.boing();st.got=[];tirai(r.left+r.width/2,r.top+r.height/2,()=>{mode='main';stage.classList.add('main');$('#title').hidden=$('#hias').hidden=$('#lvls').hidden=$('#lagi').hidden=$('#pulang').hidden=true;sky.hidden=$('#ask').hidden=$('#maju').hidden=$('#menu').hidden=false;layout();ronde()},w)}
 $('#lvls').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(!b)return;st.lv=+b.dataset.l;say(`Halo, ${ANAK}!`);masuk(b,b.style.getPropertyValue('--k'))});
 $('#lagi').addEventListener('click',e=>{say('Ayo terbang lagi!');masuk(e.currentTarget,'#1fae5a')});

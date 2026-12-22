@@ -310,19 +310,30 @@ function seq(){if(!ac||ac.state!=='running'||muted)return;const n=now();if(nextT
     nextT+=sp;stp++}}
 const duck=v=>{if(ac)mus.gain.setTargetAtTime(v?.16:.5,now(),.12)};
 
-/* ---------- suara bicara bahasa Indonesia ---------- */
-const synth=window.speechSynthesis||null;let voice=null,talkN=0,utt=null;
-function pickVoice(){const all=synth.getVoices(),sc=v=>(/^id|indones/i.test(v.lang+' '+v.name)||/indones/i.test(v.name)?20:/^ms/i.test(v.lang)?8:-99)+(/natural|neural|online|enhanced|premium/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/gadis|damayanti|female|wanita/i.test(v.name)?1:0);
-  voice=all.filter(v=>sc(v)>0).sort((a,b)=>sc(b)-sc(a))[0]||null}
-if(synth){try{pickVoice();synth.addEventListener('voiceschanged',pickVoice)}catch(e){}}
-function say(t){const k=++talkN;return new Promise(res=>{let done=false;
-  const fin=()=>{if(done)return;done=true;if(k===talkN){$('#bub').classList.remove('talk');duck(false)}res()};
-  if(muted||!synth||!$('#album').hidden||document.hidden){setTimeout(fin,Math.min(1500,300+t.length*40));return}
-  try{const busy=synth.speaking||synth.pending;if(busy)synth.cancel();
-    const u=utt=new SpeechSynthesisUtterance(t);u.lang='id-ID';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.3;u.onend=fin;u.onerror=fin;
-    duck(true);if(phase==='pick')$('#bub').classList.add('talk');setTimeout(fin,1500+t.length*115);
-    busy?setTimeout(()=>{if(k===talkN)synth.speak(u)},50):synth.speak(u)}catch(e){fin()}})}
-function hush(){talkN++;$('#bub').classList.remove('talk');duck(false);try{synth&&synth.cancel()}catch(e){}}
+/* ---------- suara bicara bahasa Indonesia: rekaman di suara.mp3, jadi bunyinya sama di semua HP; KLIP = [mulai, lama] ---------- */
+const KLIP={"halo abang hafiz":[0.12,1.472],"aku lapar":[1.712,0.846],"abang hafiz aku lapar":[2.677,1.995],"aaah kenyang":[4.792,1.12],"terima kasih abang hafiz":[6.033,2.034],"kamu dapat stiker":[8.187,1.192],"abang hafiz dapat stiker":[9.499,1.662],"nyam nyam enak":[11.281,1.01],"hore abang hafiz pintar":[12.411,2.164],"betul sekali":[14.695,1.056],"hebat abang hafiz":[15.871,1.508],"mmm lezat":[17.499,0.757],"mau kue lingkaran":[18.376,1.368],"mau kue kotak":[19.865,1.109],"mau kue segitiga":[21.093,1.38],"mau kue bintang":[22.593,1.295],"mau kue hati":[24.007,1.152],"mau kue yang besar":[25.28,1.386],"mau kue yang kecil":[26.786,1.36],"mau kue lingkaran yang besar":[28.266,1.742],"mau kue lingkaran yang kecil":[30.128,2.011],"mau kue kotak yang besar":[32.258,1.604],"mau kue kotak yang kecil":[33.982,1.71],"mau kue segitiga yang besar":[35.812,2.037],"mau kue segitiga yang kecil":[37.97,2.109],"mau kue bintang yang besar":[40.199,1.745],"mau kue bintang yang kecil":[42.064,1.807],"mau kue hati yang besar":[43.992,1.554],"mau kue hati yang kecil":[45.666,1.72],"aku mau kue lingkaran":[47.507,1.712],"aku mau kue kotak":[49.338,1.406],"aku mau kue segitiga":[50.864,1.776],"aku mau kue bintang":[52.76,1.587],"aku mau kue hati":[54.467,1.489],"aku mau kue yang besar":[56.075,1.639],"aku mau kue yang kecil":[57.835,1.647],"aku mau kue lingkaran yang besar":[59.602,2.049],"aku mau kue lingkaran yang kecil":[61.771,2.302],"aku mau kue kotak yang besar":[64.193,1.894],"aku mau kue kotak yang kecil":[66.207,1.942],"aku mau kue segitiga yang besar":[68.268,2.312],"aku mau kue segitiga yang kecil":[70.7,2.345],"aku mau kue bintang yang besar":[73.165,2.05],"aku mau kue bintang yang kecil":[75.334,2.154],"aku mau kue hati yang besar":[77.608,1.913],"aku mau kue hati yang kecil":[79.641,2.145],"lingkaran":[81.906,0.953],"kotak":[82.979,0.409],"segitiga":[83.509,0.868],"bintang":[84.497,0.686],"hati":[85.304,0.674],"kue besar":[86.097,0.845],"kue kecil":[87.063,0.814],"lingkaran besar":[87.996,1.119],"lingkaran kecil":[89.235,1.246],"kotak besar":[90.601,0.977],"kotak kecil":[91.698,1.052],"segitiga besar":[92.871,1.273],"segitiga kecil":[94.263,1.276],"bintang besar":[95.659,1.058],"bintang kecil":[96.837,1.065],"hati besar":[98.022,0.985],"hati kecil":[99.127,1.018],"itu lingkaran":[100.265,1.277],"itu kotak":[101.662,0.748],"itu segitiga":[102.53,1.388],"itu bintang":[104.038,1.168],"itu hati":[105.326,0.928],"itu kue besar":[106.374,1.116],"itu kue kecil":[107.61,1.192],"itu lingkaran besar":[108.922,1.48],"itu lingkaran kecil":[110.522,1.501],"itu kotak besar":[112.143,1.254],"itu kotak kecil":[113.516,1.311],"itu segitiga besar":[114.947,1.697],"itu segitiga kecil":[116.764,1.595],"itu bintang besar":[118.479,1.472],"itu bintang kecil":[120.071,1.43],"itu hati besar":[121.62,1.231],"itu hati kecil":[122.972,1.424]};
+const suara=(()=>{
+  let buf=null,gagal=false,N=0,hidup=[],lepas=null;
+  const X=window.OfflineAudioContext||window.webkitOfflineAudioContext,urai=(b,hz)=>new Promise((y,n)=>{const p=new X(1,1,hz).decodeAudioData(b,y,n);p&&p.catch&&p.catch(n)});
+  const siap=fetch('suara.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>urai(b.slice(0),22050).catch(()=>urai(b,44100))).then(b=>{buf=b}).catch(()=>{gagal=true});
+  const kunci=s=>{const m=s.match(/^([A-Z])\.+$/);return m?'huruf-'+m[1].toLowerCase():s.toLowerCase().replace(/[^a-z\- ]/g,'').replace(/\s+/g,' ').trim()+(s.endsWith('?')?'?':'')};
+  const potong=t=>(t.match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  const lihat=t=>potong(t).filter(s=>!KLIP[kunci(s)]);
+  /* cadangan kalau rekaman tidak bisa dimuat: suara HP, hanya bila ada suara Indonesia */
+  const cadangan=(t,beres)=>{const S=window.speechSynthesis,v=S&&S.getVoices().find(v=>/^(id|in)([-_]|$)/i.test(v.lang));if(!v)return 300;const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.voice=v;u.rate=.9;u.onend=u.onerror=beres;S.speak(u);return 1500+t.length*115};
+  function diam(){N++;for(const[n,g]of hidup)try{g.gain.setTargetAtTime(0,g.context.currentTime,.015);n.stop(g.context.currentTime+.08)}catch(e){}hidup=[];try{gagal&&window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(lepas){const f=lepas;lepas=null;f()}}
+  function main(t,ac,keluar){diam();const n=N;return new Promise(res=>{lepas=res;const beres=()=>{if(n===N){lepas=null;res()}};
+    Promise.race([siap,new Promise(r=>setTimeout(r,4000))]).then(()=>{if(n!==N)return;let lama=300;
+      try{if(!ac||!buf||lihat(t).length){gagal=true;lama=cadangan(t,beres)}
+        else{let w=ac.currentTime+.02;const w0=w;for(const s of potong(t)){const[a,d]=KLIP[kunci(s)],b=ac.createBufferSource(),g=ac.createGain();b.buffer=buf;b.connect(g);g.connect(keluar);b.start(w,Math.max(0,a-.03),d+.07);hidup.push([b,g]);w+=d+(/\.\.\.$/.test(s)?.3:.16)}lama=(w-w0)*1000-60}}catch(e){}
+      setTimeout(beres,lama)})})}
+  return{main,diam,lihat,siap}})();
+let talkN=0;
+function say(t){const k=++talkN;
+  if(muted||!$('#album').hidden||document.hidden){suara.diam();return wait(Math.min(1500,300+t.length*40))}
+  audio();const p=suara.main(t,ac,mas);duck(true);if(phase==='pick')$('#bub').classList.add('talk');
+  return p.then(()=>{if(k===talkN){$('#bub').classList.remove('talk');duck(false)}})}
+function hush(){talkN++;$('#bub').classList.remove('talk');duck(false);suara.diam()}
 
 /* ---------- panggung ---------- */
 const mon=$('#mon'),jig=$('#mon .jig'),bub=$('#bub');
