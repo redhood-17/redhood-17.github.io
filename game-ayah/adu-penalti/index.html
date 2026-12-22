@@ -165,6 +165,44 @@ const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (
 let best = 0;
 try { best = parseInt(localStorage.getItem('fkBest') || '0', 10) || 0; } catch (e) {}
 
+// ---------- efek ----------
+const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let parts = [], shake = 0, lastT = 0, wipe = null, press = { b: null, t: -1e9 }, netHit = [0, 1], winRain = false;
+const CONF = ['#ffd166', '#2ecc71', '#ff6b6b', '#4dabf7', '#ffffff', '#f39c12'];
+function spray(x, y, n, o) {
+  if (tenang) return;
+  for (let i = 0; i < n; i++) {
+    const a = (o.a ?? -Math.PI / 2) + rnd(-1, 1) * (o.spread ?? Math.PI), v = rnd(0.3, 1) * o.v;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.g ?? 500, life: rnd(0.6, 1) * (o.life || 0.8), t: 0, c: o.c[i % o.c.length], s: rnd(0.5, 1) * (o.s || 6), r: rnd(0, 6), w: rnd(-9, 9), k: o.k || 'rect' });
+  }
+}
+function sprayAt(p3, n, o) { const p = CAM && proj(p3); if (p) spray(p.x, p.y, n, o); }
+const ring = (x, y, c, r) => { if (!tenang) parts.push({ x, y, vx: 0, vy: 0, g: 0, life: 0.5, t: 0, c, s: r, r: 0, w: 0, k: 'ring' }); };
+function drawParts(dt) {
+  if (winRain && !tenang && Math.random() < dt * 40) parts.push({ x: rnd(-40, 440), y: -30, vx: rnd(-40, 40), vy: rnd(90, 190), g: 60, life: 4, t: 0, c: CONF[Math.floor(rnd(0, 6))], s: rnd(6, 11), r: rnd(0, 6), w: rnd(-8, 8), k: 'rect' });
+  parts = parts.filter(p => (p.t += dt) < p.life && p.y < 1200);
+  for (const p of parts) {
+    p.vy += p.g * dt; p.vx *= 1 - dt * 0.8; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.w * dt;
+    const u = p.t / p.life; ctx.globalAlpha = clamp((1 - u) * 2.5, 0, 1);
+    if (p.k === 'ring') { ctx.strokeStyle = p.c; ctx.lineWidth = 7 * (1 - u); ctx.beginPath(); ctx.arc(p.x, p.y, p.s * easeOut(u), 0, 7); ctx.stroke(); continue; }
+    ctx.fillStyle = p.c;
+    if (p.k === 'dot') { ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1 - u * 0.6), 0, 7); ctx.fill(); }
+    else { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.t * 9 + p.w)); ctx.fillRect(-p.s / 2, -p.s * 0.35, p.s, p.s * 0.7); ctx.restore(); }
+  }
+  ctx.globalAlpha = 1;
+}
+// pergantian layar: lingkaran menutup lalu membuka, bola menggelinding di tengahnya
+function go(fn) { if (tenang) { fn(performance.now()); return; } if (!wipe) wipe = { t: performance.now(), fn }; }
+function drawWipe(now) {
+  if (!wipe) return;
+  let e = now - wipe.t; if (e >= 380 && wipe.fn) { const f = wipe.fn; wipe.fn = null; f(now); }
+  if (e > 860) { wipe = null; return; }
+  const R = 900, k = e < 380 ? 1 - easeIO(e / 380) : e < 480 ? 0 : easeIO((e - 480) / 380), r = R * k;
+  ctx.fillStyle = '#1f7a35'; ctx.beginPath(); ctx.rect(-1500, -1500, 3400, 3700); if (r > 1) { ctx.moveTo(200 + r, 350); ctx.arc(200, 350, r, 0, Math.PI * 2, true); } ctx.fill('evenodd');
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(200, 350, Math.max(r, 46), 0, 7); ctx.stroke();
+  if (k < 0.25) { const s = clamp(1 - k * 4, 0, 1); ctx.save(); ctx.translate(200, 350); ctx.scale(s, s); ctx.rotate(e / 90); text('⚽', 0, 3, 58, '#fff', 400); ctx.restore(); }
+}
+
 // ---------- status game ----------
 let mode = 'pen';         // pen = adu penalti, fk = tendangan bebas
 let state = 'menu';       // menu | pick | aim | runup | flight | over
@@ -173,12 +211,29 @@ let FK = { tries: [], O: null, wall: null, k0: null, D: 0, newBest: false };
 let winner = null, shot = null, msg = null, kTarget = null, drag = null, pending = null;
 let kickNum = '9';
 const randNum = () => String(2 + Math.floor(Math.random() * 98)); // nomor punggung acak 2–99
+// di menu, pemain berlatih sendiri sebagai latar
+const demo = { t: 0, run: 0 };
+function playDemo(now) {
+  if (tenang) return;
+  if (!shot) {
+    if (!demo.run && now - demo.t > 700) { demo.run = now; kickNum = randNum(); }
+    if (demo.run && now - demo.run >= KICK_RUN) {
+      const tx = rnd(-3.2, 3.2), ty = rnd(0.3, 2.1), bow = Math.random() < 0.5 ? rnd(-2.4, 2.4) : 0;
+      shot = makeShot(PEN_O, tx, ty, bow, 0.5, 520, 'p', now); shot.kDelay = 40;
+      shot.K = Math.random() < 0.35 ? [tx, ty] : KOPT[Math.floor(Math.random() * KOPT.length)];
+      shot.res = evaluate(tx, ty, shot.K, REACH); shot.arrive = 520; demo.run = 0;
+    }
+  } else if (!shot.done && now - shot.start >= shot.arrive) {
+    shot.done = true; shot.end = now;
+    if (shot.res === 'goal') { netShake = now; netHit = [shot.T[0], shot.T[1]]; cheerUntil = now + 1500; sprayAt([shot.T[0], shot.T[1], 0], 22, { v: 260, c: CONF, s: 8, life: 1.1 }); }
+  } else if (shot.done && now - shot.end > 2100) { shot = null; demo.t = now; }
+}
 let t0 = 0, netShake = -9999, cheerUntil = 0;
 
-function resetScene() { shot = null; msg = null; kTarget = null; drag = null; pending = null; }
+function resetScene() { winRain = false; demo.t = performance.now(); demo.run = 0; shot = null; msg = null; kTarget = null; drag = null; pending = null; }
 function startPen(now) { mode = 'pen'; P = []; C = []; winner = null; resetScene(); state = 'aim'; goCam(CAMS.pen, now, true); }
 function startFK(now) { mode = 'fk'; FK = { tries: [], O: null, wall: null, k0: null, D: 0, newBest: false }; resetScene(); state = 'pick'; goCam(CAMS.pick, now); }
-function toMenu(now) { resetScene(); state = 'menu'; mode = 'pen'; goCam(CAMS.pen, now, true); }
+function toMenu(now) { resetScene(); state = 'menu'; menuT = 0; mode = 'pen'; goCam(CAMS.pen, now, true); }
 
 function origin() { return mode === 'fk' ? FK.O : PEN_O; }
 function keeperBase() { return mode === 'fk' && FK.k0 ? FK.k0 : [0, 0]; }
@@ -207,20 +262,21 @@ function decide() {
   return null;
 }
 
+let overT = 0;
 function nextTurn(now) {
   if (mode === 'fk') {
     if (FK.tries.length >= FK_TRIES) {
       const g = sum(FK.tries);
       FK.newBest = g > best;
       if (FK.newBest) { best = g; try { localStorage.setItem('fkBest', String(g)); } catch (e) {} }
-      state = 'over'; sfx.whistle(); if (g >= 3) { sfx.cheer(); cheerUntil = now + 2500; }
+      state = 'over'; sfx.whistle(); if (g >= 3) { sfx.cheer(); cheerUntil = now + 6000; winRain = true; } overT = now; msg = null;
       return;
     }
     resetScene(); state = 'choose';
     return;
   }
   const w = decide();
-  if (w) { winner = w; state = 'over'; sfx.whistle(); if (w === 'p') { sfx.cheer(); cheerUntil = now + 2500; } return; }
+  if (w) { winner = w; state = 'over'; overT = now; msg = null; sfx.whistle(); if (w === 'p') { sfx.cheer(); cheerUntil = now + 6000; winRain = true; } return; }
   resetScene();
   if (P.length === C.length) state = 'aim';
   else { state = 'runup'; t0 = now; kickNum = randNum(); }
@@ -271,9 +327,10 @@ function playerShoot(dx, dy, now, devPx) {
     else s.res = evaluate(tx, ty, K, FK_REACH);
   }
   s.arrive = easeInv(s.eA) * s.dur;
-  shot = s; state = 'flight'; sfx.kick(); buzz(15);
+  shot = s; state = 'flight'; sfx.kick(); buzz(15); kickFx(O);
 }
 
+function kickFx(O) { shake = Math.max(shake, 4); sprayAt([O[0], 0.05, O[2]], 16, { v: 230, spread: 1.1, c: ['#4fc35f', '#2e8b3a', '#8b5a2b'], s: 7, life: 0.6, g: 800 }); }
 function cpuKick(now) {
   const r = Math.random(); let tx, ty;
   if (r < 0.06) { tx = rnd(-3, 3); ty = rnd(2.6, 3.2); }
@@ -283,7 +340,7 @@ function cpuKick(now) {
   const bow = Math.random() < 0.4 ? -Math.sign(tx) * rnd(0.8, 2.2) : 0;
   shot = makeShot(PEN_O, tx, ty, bow, 0.5, 520, 'c', now);
   shot.kDelay = 40; shot.K = K; shot.res = evaluate(tx, ty, K, REACH); shot.arrive = 520;
-  state = 'flight'; sfx.kick();
+  state = 'flight'; sfx.kick(); kickFx(PEN_O);
 }
 
 const TEXT = {
@@ -298,7 +355,14 @@ function resolveShot(now) {
   let [t, col] = TEXT[shot.by][shot.res];
   if (shot.by === 'p' && ok && Math.abs(shot.bow) > 1) t = 'GOL PISANG!';
   msg = { t: now, text: t, col };
-  if (ok) netShake = now;
+  if (ok) { netShake = now; netHit = [shot.T[0], shot.T[1]]; }
+  const at = pathAt(shot, shot.eA), sp = CAM && proj(at), good0 = (shot.by === 'p') === ok;
+  if (sp) {
+    if (ok) { ring(sp.x, sp.y, col, 90); if (good0) { shake = 12; spray(sp.x, sp.y, 40, { v: 420, c: CONF, s: 10, life: 1.5 }); spray(-10, 480, 34, { a: -1.05, spread: 0.35, v: 900, c: CONF, s: 11, life: 2, g: 700 }); spray(410, 480, 34, { a: -2.09, spread: 0.35, v: 900, c: CONF, s: 11, life: 2, g: 700 }); } else shake = 7; }
+    else if (shot.res === 'save') { ring(sp.x, sp.y, '#fff', 70); shake = 6; spray(sp.x, sp.y, 18, { v: 240, c: ['#fff', '#ffd166'], s: 6, k: 'dot', g: 200 }); }
+    else if (shot.res === 'post') { ring(sp.x, sp.y, '#ffd166', 60); shake = 10; spray(sp.x, sp.y, 22, { v: 330, c: ['#ffd166', '#fff'], s: 5, k: 'dot', life: 0.5 }); }
+    else if (shot.res === 'wall') { shake = 7; spray(sp.x, sp.y, 16, { v: 200, c: ['#fff', '#d9d2c0'], s: 8, k: 'dot', g: 100, life: 0.6 }); }
+  }
   if (shot.res === 'save') sfx.glove();
   if (shot.res === 'post') sfx.post();
   if (shot.res === 'wall') sfx.thud();
@@ -332,7 +396,13 @@ function keeperPose(now) {
   }
   const k = clamp((now - shot.start - shot.kDelay) / 380, 0, 1), e = easeOut(k), K = shot.K;
   const a = clamp((K[0] - b[0]) / 1.6, -1, 1) * 1.3;
-  return { p: [lerp(b[0], K[0], e), lerp(0.88, Math.max(0.6, K[1]), e) + Math.sin(Math.PI * e) * 0.25, 0.4], a: a * e };
+  let y = lerp(0.88, Math.max(0.6, K[1]), e) + Math.sin(Math.PI * e) * 0.25, ang = a * e, x = lerp(b[0], K[0], e), joy = 0, sad = 0;
+  if (shot.done) { // jatuh ke rumput, lalu bangkit: bersorak kalau menepis, tertunduk kalau kebobolan
+    const f = now - shot.end, d = clamp(f / 330, 0, 1), up = easeIO(clamp((f - 620) / 320, 0, 1)), low = Math.abs(a) > 0.5 ? 0.38 : 0.88;
+    y = lerp(y, low, d * d) + Math.abs(Math.sin(Math.PI * clamp((f - 330) / 260, 0, 1))) * 0.12;
+    if (shot.res !== 'goal') { y = lerp(y, 0.88, up); ang *= 1 - up; if (up === 1) { joy = 1; y += Math.abs(Math.sin((f - 940) / 150)) * 0.35; } } else sad = d;
+  }
+  return { p: [x, y, 0.4], a: ang, joy, sad };
 }
 
 // ---------- gambar ----------
@@ -348,12 +418,23 @@ function drawScene(now) {
   ctx.fillStyle = g; ctx.fillRect(-800, -1200, 2000, 3000);
   // tribun + penonton
   poly3([[-90, 0, -12], [90, 0, -12], [90, 15, -31], [-90, 15, -31]], '#1f2940');
-  const cheering = now < cheerUntil;
+  const cheering = now < cheerUntil, tense = shot && !shot.done;
+  // lampu stadion
+  for (const x of [-34, -13, 13, 34]) {
+    const p = proj([x, 19, -32]); if (!p) continue;
+    const r = 5.5 * p.s, q = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); q.addColorStop(0, 'rgba(255,250,220,.5)'); q.addColorStop(1, 'rgba(255,250,220,0)');
+    ctx.fillStyle = q; ctx.fillRect(p.x - r, p.y - r, 2 * r, 2 * r); ctx.fillStyle = '#39445e'; ctx.fillRect(p.x - 0.12 * p.s, p.y, 0.24 * p.s, 5 * p.s);
+    ctx.fillStyle = '#fffbe6'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(p.x + (i % 3 - 1) * 0.8 * p.s, p.y + ((i / 3 | 0) - 0.5) * 0.8 * p.s, 0.3 * p.s, 0, 7); ctx.fill(); }
+  }
   for (const d of crowd) {
-    const j = cheering ? Math.abs(Math.sin(now / 90 + d[4])) * 0.35 : 0;
+    const wv = Math.max(0, Math.sin(d[0] / 9 - now / 520) - 0.72) * 2.2, j = cheering ? Math.abs(Math.sin(now / 90 + d[4])) * 0.45 : tense ? 0.1 : wv;
     const p = proj([d[0], d[1] + j, d[2]]); if (!p) continue;
     const r = clamp(0.45 * p.s, 1, 6);
     ctx.fillStyle = d[3]; ctx.fillRect(p.x - r / 2, p.y - r, r, r);
+  }
+  if (!tenang) for (let i = 0; i < (cheering ? 9 : tense ? 5 : 1); i++) { // kilat kamera penonton
+    const f = Math.floor(now / 110) * 7 + i * 131, d = crowd[(f * 37) % crowd.length], p = (f * 13) % 3 ? null : proj(d); if (!p) continue;
+    const s = 0.9 * p.s; ctx.fillStyle = '#fff'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = k % 2 ? s * 0.18 : s; ctx.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
   }
   // rumput
   poly3([[-150, 0, -12], [150, 0, -12], [150, 0, 200], [-150, 0, 200]], '#2e8b3a');
@@ -361,7 +442,7 @@ function drawScene(now) {
   // papan iklan
   poly3([[-50, 0, -4], [50, 0, -4], [50, 0.9, -4], [-50, 0.9, -4]], '#0d47a1');
   const label = mode === 'fk' && state !== 'menu' ? 'FREE KICK' : 'ADU PENALTI';
-  for (let x = -46; x <= 46; x += 9) {
+  for (let x = -55 + (tenang ? 0 : now / 700 % 9); x <= 55; x += 9) {
     const p = proj([x, 0.45, -4]); if (!p || p.s * 0.55 < 4) continue;
     ctx.fillStyle = '#fff'; ctx.font = '800 ' + (p.s * 0.55).toFixed(1) + 'px system-ui,sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, p.x, p.y);
@@ -390,8 +471,11 @@ function drawGoal(now) {
   poly3([[-GW, NH, NT], [GW, NH, NT], [GW, 0, NB], [-GW, 0, NB]], 'rgba(255,255,255,.07)');
   ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = -GW; x <= GW + 0.01; x += 0.35) { line3([x, NH, NT], [x, 0, NB]); line3([x, GH, 0], [x, NH, NT]); }
-  for (let j = 0; j <= 8; j++) { const t = j / 8; line3([-GW, t * NH, lerp(NB, NT, t)], [GW, t * NH, lerp(NB, NT, t)]); }
+  const bulge = ns < 1100 ? 1.15 * Math.exp(-ns / 380) * Math.min(1, ns / 60) * (0.65 + 0.35 * Math.cos(ns / 85)) : 0;
+  const N = (x, t) => { const y = t * NH, d = (x - netHit[0]) ** 2 + (y - netHit[1]) ** 2; return [x, y, lerp(NB, NT, t) - bulge * Math.exp(-d / 0.9)]; };
+  const seg = bulge > 0.02 ? 6 : 1, seg2 = bulge > 0.02 ? 20 : 1;
+  for (let x = -GW; x <= GW + 0.01; x += 0.35) { for (let i = 0; i < seg; i++) line3(N(x, i / seg), N(x, (i + 1) / seg)); line3([x, GH, 0], [x, NH, NT]); }
+  for (let j = 0; j <= 8; j++) for (let i = 0; i < seg2; i++) line3(N(lerp(-GW, GW, i / seg2), j / 8), N(lerp(-GW, GW, (i + 1) / seg2), j / 8));
   for (const sx of [-GW, GW]) for (let j = 0; j <= 6; j++) { const t = j / 6; line3([sx, t * GH, 0], [sx, t * NH, lerp(NB, NT, t)]); line3([sx, 0, lerp(0, NB, t)], [sx, lerp(GH, NH, t), lerp(0, NT, t)]); }
   ctx.stroke();
   ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
@@ -420,25 +504,33 @@ function shirtBody(kit, x, y, w, h, r) {
 }
 
 // kiper: gambar lokal, 51 satuan = 1 meter
-function keeperShape(kit) {
-  const jersey = kit.shirt;
+function face(y, r, now, sad, seed) {
+  const blink = (now / 1000 + seed) % 3.4 < 0.13 ? 0.15 : 1;
+  ctx.fillStyle = '#1c130c'; for (const x of [-r * 0.36, r * 0.36]) { ctx.beginPath(); ctx.ellipse(x, y, r * 0.13, r * 0.18 * blink, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#1c130c'; ctx.lineWidth = r * 0.13; ctx.beginPath();
+  if (sad) ctx.arc(0, y + r * 0.78, r * 0.3, Math.PI * 1.15, Math.PI * 1.85); else ctx.arc(0, y + r * 0.26, r * 0.32, Math.PI * 0.15, Math.PI * 0.85);
+  ctx.stroke();
+}
+function keeperShape(kit, now, kp) {
+  const jersey = kit.shirt, wv = kp.joy ? Math.sin(now / 70) * 5 : Math.sin(now / 200) * 2.5, ay = kp.joy ? -58 : -46, ax = kp.joy ? 24 : 30;
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#d29a6a'; ctx.lineWidth = 8;
   ctx.beginPath(); ctx.moveTo(-8, 20); ctx.lineTo(-11, 44); ctx.moveTo(8, 20); ctx.lineTo(11, 44); ctx.stroke();
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 9;
   ctx.beginPath(); ctx.moveTo(-11, 36); ctx.lineTo(-11, 45); ctx.moveTo(11, 36); ctx.lineTo(11, 45); ctx.stroke();
   ctx.strokeStyle = jersey; ctx.lineWidth = 8;
-  ctx.beginPath(); ctx.moveTo(-14, -20); ctx.lineTo(-30, -46); ctx.moveTo(14, -20); ctx.lineTo(30, -46); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-14, -20); ctx.lineTo(-ax + wv, ay); ctx.moveTo(14, -20); ctx.lineTo(ax + wv, ay); ctx.stroke();
   ctx.fillStyle = '#f5f5f5';
-  ctx.beginPath(); ctx.arc(-31, -49, 7, 0, 7); ctx.arc(31, -49, 7, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(-ax - 1 + wv, ay - 3, 7, 0, 7); ctx.arc(ax + 1 + wv, ay - 3, 7, 0, 7); ctx.fill();
   ctx.fillStyle = jersey; rr(-16, -28, 32, 40, 7); ctx.fill();
   ctx.fillStyle = kit.shorts; rr(-16, 8, 32, 14, 4); ctx.fill();
   ctx.fillStyle = '#d29a6a'; ctx.beginPath(); ctx.arc(0, -39, 10, 0, 7); ctx.fill();
   ctx.fillStyle = '#2b1d12'; ctx.beginPath(); ctx.arc(0, -42, 10, Math.PI, 0); ctx.fill();
+  face(-38, 10, now, kp.sad, 0);
 }
 // pemain pagar: 36 satuan = 1 meter, titik (0,0) di kaki
 const SKINS = ['#c68642', '#8d5524', '#e0ac69', '#a5694f'];
-function wallShape(i) {
+function wallShape(i, now) {
   const sk = SKINS[i % 4];
   ctx.strokeStyle = sk; ctx.lineWidth = 7; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(-5, -20); ctx.lineTo(-6, 0); ctx.moveTo(5, -20); ctx.lineTo(6, 0); ctx.stroke();
@@ -450,17 +542,24 @@ function wallShape(i) {
   ctx.beginPath(); ctx.moveTo(-10, -46); ctx.lineTo(-3, -30); ctx.moveTo(10, -46); ctx.lineTo(3, -30); ctx.stroke();
   ctx.fillStyle = sk; ctx.beginPath(); ctx.arc(0, -57, 8, 0, 7); ctx.fill();
   ctx.fillStyle = '#2b1d12'; ctx.beginPath(); ctx.arc(0, -60, 8, Math.PI, 0); ctx.fill();
+  face(-56, 8, now, false, i * 0.8);
 }
 // penendang CPU dilihat dari belakang: 66 satuan = 1 meter
-function kickerShape(stride, kickT, kit, num) {
+function kickerShape(stride, kickT, kit, num, m) {
+  const swing = Math.sin(kickT * Math.PI); ctx.rotate(m.joy ? Math.sin(m.now / 110) * 0.07 : swing * -0.09);
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#c68642'; ctx.lineWidth = 10;
   ctx.beginPath(); ctx.moveTo(-8, -34); ctx.lineTo(-8 - stride, 0);
   if (kickT > 0) { ctx.moveTo(8, -34); ctx.lineTo(8 + 22 * Math.sin(kickT * Math.PI), -8 - 18 * Math.sin(kickT * Math.PI)); }
   else { ctx.moveTo(8, -34); ctx.lineTo(8 + stride, 0); }
   ctx.stroke();
+  ctx.fillStyle = '#14161c'; const ks = Math.sin(Math.max(0, kickT) * Math.PI); for (const [fx, fy] of [[-8 - stride, 1], kickT > 0 ? [8 + 22 * ks, -7 - 18 * ks] : [8 + stride, 1]]) { ctx.beginPath(); ctx.ellipse(fx, fy, 8, 6.5, 0, 0, 7); ctx.fill(); }
   ctx.strokeStyle = kit.shirt; ctx.lineWidth = 9;
-  ctx.beginPath(); ctx.moveTo(-18, -86); ctx.lineTo(-30, -52 + stride * 0.5); ctx.moveTo(18, -86); ctx.lineTo(30, -52 - stride * 0.5); ctx.stroke();
+  ctx.beginPath();
+  if (m.joy) { const w = Math.sin(m.now / 80) * 5; ctx.moveTo(-18, -86); ctx.lineTo(-34 + w, -122); ctx.moveTo(18, -86); ctx.lineTo(34 + w, -122); }
+  else if (m.sad) { ctx.moveTo(-18, -86); ctx.lineTo(-29, -104); ctx.lineTo(-11, -112); ctx.moveTo(18, -86); ctx.lineTo(29, -104); ctx.lineTo(11, -112); }
+  else { ctx.moveTo(-18, -86); ctx.lineTo(-30 - swing * 12, -52 + stride * 0.5 - swing * 14); ctx.moveTo(18, -86); ctx.lineTo(30 + swing * 6, -52 - stride * 0.5); }
+  ctx.stroke();
   shirtBody({ ...kit, band: false }, -19, -94, 38, 48, 8);
   ctx.fillStyle = kit.shorts; rr(-19, -50, 38, 18, 4); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = kit.stripes ? '#111' : 'rgba(0,0,0,.25)'; ctx.lineJoin = 'round';
@@ -489,18 +588,20 @@ function drawBallAt(b) {
 // penendang: muncul hanya saat menendang, jadi tidak menghalangi saat membidik
 function kickerPose(now) {
   const cpu = mode === 'pen' && (state === 'runup' || (shot && shot.by === 'c'));
-  const mine = state === 'kick' || (shot && shot.by === 'p');
+  const mine = state === 'kick' || (shot && shot.by === 'p') || (state === 'menu' && demo.run);
   if (!cpu && !mine) return null;
   const O = origin(); if (!O) return null;
   const back = norm([O[0], 0, O[2]]), left = [-back[2], 0, back[0]];
   let run;
   if (cpu) run = state === 'runup' ? clamp((now - t0) / RUNUP, 0, 1) : 1;
-  else run = state === 'kick' ? clamp((now - t0) / KICK_RUN, 0, 1) : 1;
+  else run = state === 'kick' ? clamp((now - t0) / KICK_RUN, 0, 1) : state === 'menu' && demo.run ? clamp((now - demo.run) / KICK_RUN, 0, 1) : 1;
   const start = add(add([O[0], 0, O[2]], mul(back, cpu ? 2.4 : 2.2)), mul(left, cpu ? 2.0 : 1.0));
   const end = add(add([O[0], 0, O[2]], mul(back, 0.45)), mul(left, 0.3));
   const running = run < 1;
+  const after = shot && shot.done ? now - shot.end : -1, joy = after > 0 && shot.res === 'goal', sad = after > 0 && !joy;
+  const feet = lerp3(start, end, run); feet[1] = running ? Math.abs(Math.sin(now / 70)) * 0.06 : joy ? Math.abs(Math.sin(after / 150)) * 0.42 : 0;
   return {
-    feet: lerp3(start, end, run), stride: running ? Math.sin(now / 70) * 10 : 0,
+    joy, sad, now, feet, stride: running ? Math.sin(now / 70) * 10 : 0,
     kickT: shot ? clamp((now - shot.start) / 250, 0, 1) : 0,
     kit: cpu ? KIT.away : KIT.home, num: kickNum
   };
@@ -511,9 +612,10 @@ function drawActors(now) {
   const list = [];
   const userKeeper = mode === 'pen' && (state === 'runup' || (shot && shot.by === 'c'));
   const kp = keeperPose(now);
+  { const s = proj([kp.p[0], 0.003, kp.p[2]]); if (s) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(s.x, s.y, (0.42 + Math.abs(kp.a) * 0.35) * s.s, 0.1 * s.s, 0, 0, 7); ctx.fill(); } }
   list.push({ w: kp.p, fn: p => {
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(kp.a); const k = p.s / 51; ctx.scale(k, k);
-    keeperShape(userKeeper ? KIT.gkHome : KIT.gkAway); ctx.restore();
+    keeperShape(userKeeper ? KIT.gkHome : KIT.gkAway, now, kp); ctx.restore();
   } });
   if (mode === 'fk' && FK.wall && state !== 'pick') {
     const WL = FK.wall, jump = shot && !shot.done ? Math.sin(clamp((now - shot.start - shot.dur * 0.15) / 450, 0, 1) * Math.PI) * 0.22 : 0;
@@ -522,13 +624,23 @@ function drawActors(now) {
       list.push({ w: base, fn: p => {
         const k = p.s / 36;
         ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 0.3 * p.s, 0.1 * p.s, 0, 0, 7); ctx.fill();
-        ctx.save(); ctx.translate(p.x, p.y - jump * p.s); ctx.scale(k, k); wallShape(i); ctx.restore();
+        ctx.save(); ctx.translate(p.x, p.y - jump * p.s); ctx.scale(k, k); ctx.rotate(jump ? 0 : Math.sin(now / 420 + i) * 0.03); wallShape(i, now); ctx.restore();
       } });
     }
   }
-  if (state !== 'pick') { const b = ballWorld(now); if (b) list.push({ w: b.p, fn: () => drawBallAt(b) }); }
+  if (state !== 'pick') {
+    const b = ballWorld(now);
+    if (b) list.push({ w: b.p, fn: () => {
+      if (shot && !tenang) for (let i = 9; i > 0; i--) { // ekor bola
+        const tt = now - i * 16; if (tt < shot.start || tt > shot.start + shot.arrive) continue;
+        const p = proj(pathAt(shot, easeOut(clamp((tt - shot.start) / shot.dur, 0, 1)))); if (!p) continue;
+        ctx.globalAlpha = 0.32 * (1 - i / 10); ctx.fillStyle = Math.abs(shot.bow) > 1 ? '#ffd166' : '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, BALL_R * p.s * (1.25 - i * 0.07), 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1; drawBallAt(b);
+    } });
+  }
   const kp2 = kickerPose(now);
-  if (kp2) list.push({ w: kp2.feet, fn: p => { ctx.save(); ctx.translate(p.x, p.y); const s = p.s / 66; ctx.scale(s, s); kickerShape(kp2.stride, kp2.kickT, kp2.kit, kp2.num); ctx.restore(); } });
+  if (kp2) list.push({ w: [kp2.feet[0], 0, kp2.feet[2]], fn: q => { const p = proj(kp2.feet) || q; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(q.x, q.y, 0.34 * q.s, 0.1 * q.s, 0, 0, 7); ctx.fill(); ctx.save(); ctx.translate(p.x, p.y); const s = p.s / 66; ctx.scale(s, s); kickerShape(kp2.stride, kp2.kickT, kp2.kit, kp2.num, kp2); ctx.restore(); } });
   for (const it of list) it.d = toCam(it.w)[2];
   list.sort((a, b) => b.d - a.d);
   for (const it of list) { if (it.d < NEAR) continue; it.fn(projC(toCam(it.w))); }
@@ -550,16 +662,18 @@ function text(t, x, y, size, col, weight, stroke) {
   ctx.fillStyle = col; ctx.fillText(t, x, y);
 }
 
+const dotNew = () => mode === 'fk' ? FK.tries : shot && shot.by === 'c' ? C : P;
 function dots(arr, cx, y, n, start) {
   for (let i = 0; i < n; i++) {
     const idx = start + i, x = cx - (n - 1) * 8 + i * 16;
-    ctx.beginPath(); ctx.arc(x, y, 6, 0, 7);
+    const nw = msg && arr === dotNew() && idx === arr.length - 1 ? performance.now() - msg.t : 1e9, z = nw < 600 ? 6 + 9 * Math.exp(-nw / 130) * Math.abs(Math.cos(nw / 60)) : 6;
+    ctx.beginPath(); ctx.arc(x, y, z, 0, 7);
     ctx.fillStyle = idx < arr.length ? (arr[idx] ? '#2ecc71' : '#e74c3c') : 'rgba(255,255,255,.2)';
     ctx.fill();
   }
 }
 
-function drawHUD() {
+function drawHUD(now) {
   ctx.fillStyle = 'rgba(8,12,20,.8)'; rr(50, 10, 300, 80, 16); ctx.fill();
   if (mode === 'fk') {
     text('TENDANGAN BEBAS', 200, 28, 13, '#ffd166', 800);
@@ -581,21 +695,43 @@ function drawHUD() {
   ctx.beginPath(); ctx.moveTo(370, 22); ctx.lineTo(382, 34); ctx.moveTo(382, 22); ctx.lineTo(370, 34); ctx.stroke();
 }
 
+// tulisan yang hurufnya melompat masuk satu per satu lalu bergelombang
+function letters(t, y, size, col, e, stroke) {
+  ctx.font = '900 ' + size + 'px system-ui,-apple-system,sans-serif'; const ws = [...t].map(c => ctx.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0), fit = Math.min(1, 372 / tot);
+  let x = 200 - tot * fit / 2;
+  [...t].forEach((c, i) => {
+    const u = clamp((e - i * 32) / 420, 0, 1), s = tenang ? 1 : u <= 0 ? 0 : 1 - Math.pow(2, -9 * u) * Math.cos(u * 9), wv = tenang ? 0 : Math.sin(e / 190 - i * 0.55) * 3 * u;
+    if (s > 0.01) { ctx.save(); ctx.translate(x + ws[i] * fit / 2, y + wv + (1 - Math.min(1, s)) * 50); ctx.scale(s * fit, s * fit); ctx.rotate((1 - u) * -0.5); text(c, 0, 0, size, col, 900, stroke); ctx.restore(); }
+    x += ws[i] * fit;
+  });
+}
 function overlay(alpha) { ctx.fillStyle = 'rgba(5,10,20,' + alpha + ')'; ctx.fillRect(-800, -1200, 2000, 3000); }
 
+let menuT = 0, btnKey = '', btnT = 0;
 const BTN1 = { y: 475, h: 58 }, BTN2 = { y: 548, h: 58 };
 function button(label, b, col, now) {
-  const pulse = 1 + Math.sin(now / 250) * 0.03;
-  ctx.save(); ctx.translate(200, b.y + b.h / 2); ctx.scale(pulse, pulse);
-  ctx.fillStyle = col; rr(-120, -b.h / 2, 240, b.h, b.h / 2); ctx.fill();
-  text(label, 0, 1, 21, '#fff', 900);
+  if (btnKey !== state) { btnKey = state; btnT = now; }
+  const i = b === BTN1 ? 0 : 1, u = tenang ? 1 : clamp((now - btnT - i * 90) / 520, 0, 1), inn = 1 - Math.pow(2, -9 * u) * Math.cos(u * 8);
+  const dn = press.b === b && now - press.t < 160 ? 5 : 0, pulse = 1 + (tenang ? 0 : Math.sin(now / 250 - i) * 0.02);
+  ctx.save(); ctx.translate(200, b.y + b.h / 2 + (1 - inn) * 260); ctx.scale(pulse, pulse);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(-128, -b.h / 2 + 9, 256, b.h, 20); ctx.fill();
+  ctx.fillStyle = col; rr(-128, -b.h / 2 + 5, 256, b.h, 20); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+  ctx.translate(0, dn); ctx.fillStyle = col; rr(-128, -b.h / 2, 256, b.h, 20); ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(-128, -b.h / 2, 256, b.h * 0.42);
+  const sx = -200 + (now / 3 + i * 300) % 1100; if (!tenang) { ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.moveTo(sx, 40); ctx.lineTo(sx + 26, 40); ctx.lineTo(sx + 56, -40); ctx.lineTo(sx + 30, -40); ctx.fill(); }
+  ctx.restore();
+  text(label, 0, 1, 21, '#fff', 900, 3.5);
   ctx.restore();
 }
 const inBtn = (p, b) => p.x > 75 && p.x < 325 && p.y > b.y && p.y < b.y + b.h;
 
-function draw(now) {
+function draw(now) { drawAll(now); drawWipe(now); }
+function drawAll(now) {
   ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; shake *= Math.pow(0.002, dt); if (shake < 0.3) shake = 0;
+  if (shake && !tenang) ctx.translate(Math.sin(now / 17) * shake, Math.cos(now / 13) * shake * 0.7);
   setCam(now);
+  if (shot && !tenang && state === 'flight') { const e = now - shot.start, k = easeIO(clamp(e / (shot.arrive + 150), 0, 1)) * (1 - easeIO(clamp((e - shot.arrive - PAUSE + 350) / 350, 0, 1))); CAM.f *= 1 + 0.13 * k; }
   drawScene(now);
 
   if (state === 'pick') {
@@ -631,7 +767,8 @@ function draw(now) {
     }
   }
 
-  if (state !== 'menu') drawHUD();
+  drawParts(dt);
+  if (state !== 'menu') drawHUD(now);
 
   if (state === 'pick') {
     text('PILIH TITIK TENDANGAN BEBAS', 200, 118, 18, '#fff', 900, 5);
@@ -653,23 +790,24 @@ function draw(now) {
   }
 
   if (msg) {
-    const e = now - msg.t, s = 1 + 0.4 * Math.max(0, 1 - e / 180);
-    ctx.save(); ctx.translate(200, 430); ctx.scale(s, s);
-    text(msg.text, 0, 0, 44, msg.col, 900, 9);
-    ctx.restore();
+    const e = now - msg.t;
+    if (msg.col === '#7CFC8A' && !tenang) { ctx.save(); ctx.translate(200, 430); ctx.rotate(e / 1800); ctx.globalAlpha = clamp(e / 200, 0, 1) * 0.16; ctx.fillStyle = msg.col; for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-38, -330); ctx.lineTo(38, -330); ctx.fill(); } ctx.restore(); }
+    letters(msg.text, 430, 44, msg.col, e, 9);
   }
 
   if (state === 'menu') {
-    overlay(0.62);
-    text('⚽', 200, 120, 56, '#fff', 400);
-    text('SEPAK BOLA', 200, 190, 44, '#fff', 900, 8);
-    text('Adu penalti & tendangan bebas', 200, 228, 15, '#e0e0e0', 600);
-    const lines = ['🦶  Geser bola ke arah gawang untuk menendang', '       jauh = tinggi, melengkung = belok', '🧤  Adu penalti: gantian jadi kiper, ketuk', '       sisi gawang sebelum lawan menendang', '🧱  Tendangan bebas: pilih titik bola,', '       lalu lewati pagar pemain. 5 kesempatan'];
-    ctx.font = '600 13px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
-    lines.forEach((l, i) => ctx.fillText(l, 44, 282 + i * 26));
+    const g = ctx.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, 'rgba(5,10,20,.8)'); g.addColorStop(0.2, 'rgba(5,10,20,.25)'); g.addColorStop(0.45, 'rgba(5,10,20,.05)'); g.addColorStop(0.6, 'rgba(5,10,20,.72)'); g.addColorStop(1, 'rgba(5,10,20,.88)');
+    ctx.fillStyle = g; ctx.fillRect(-800, -1200, 2000, 3000);
+    if (!menuT) menuT = now;
+    letters('ADU PENALTI', 118, 46, '#ffd166', now - menuT, 10);
+    // tiga petunjuk singkat, bergantian
+    const tips = [['🦶', 'Geser bola ke arah gawang', 'jauh = tinggi, melengkung = belok'], ['🧤', 'Adu penalti: gantian jadi kiper', 'ketuk sisi gawang sebelum lawan menendang'], ['🧱', 'Tendangan bebas: pilih titik bola', 'lalu lewati pagar pemain, 5 kesempatan']];
+    const T = (now - menuT) / 3800, k = Math.floor(T) % 3, f = T % 1, al = clamp(Math.min(f, 1 - f) * 9, 0, 1), sl = tenang ? 0 : (f < 0.5 ? 1 - al : al - 1) * 40;
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(sl, 0);
+    text(tips[k][0], 200, 385 - (tenang ? 0 : Math.abs(Math.sin(now / 260)) * 6), 32, '#fff', 400); text(tips[k][1], 200, 422, 16, '#fff', 800, 4); text(tips[k][2], 200, 445, 13, '#ffe7ad', 700, 4); ctx.restore();
     button('ADU PENALTI', BTN1, '#2ecc71', now);
     button('TENDANGAN BEBAS', BTN2, '#f39c12', now);
-    if (best > 0) text('Rekor tendangan bebas: ' + best + ' gol', 200, 630, 13, '#ffd166', 700);
+    if (best > 0) text('Rekor tendangan bebas: ' + best + ' gol', 200, 636, 13, '#ffd166', 700);
   }
 
   if (state === 'choose') {
@@ -681,17 +819,18 @@ function draw(now) {
   }
 
   if (state === 'over') {
-    overlay(0.6);
+    overlay(0.6 * (tenang ? 1 : clamp((now - overT) / 400, 0, 1))); drawParts(0);
+    const oe = now - overT, hop = tenang ? 0 : Math.abs(Math.sin(oe / 260)) * 16;
     if (mode === 'fk') {
       const g = sum(FK.tries);
-      text(g >= 3 ? '🏆' : '⚽', 200, 200, 64, '#fff', 400);
-      text(g + ' GOL', 200, 285, 48, '#ffd166', 900, 8);
+      text(g >= 3 ? '🏆' : '⚽', 200, 200 - hop, 64, '#fff', 400);
+      letters(g + ' GOL', 285, 48, '#ffd166', oe, 8);
       text('dari ' + FK_TRIES + ' tendangan bebas', 200, 330, 17, '#fff', 700, 4);
       text(FK.newBest ? 'REKOR BARU!' : 'Rekor: ' + best + ' gol', 200, 375, 18, FK.newBest ? '#7CFC8A' : '#cfe8ff', 800, 4);
     } else {
       const win = winner === 'p';
-      text(win ? '🏆' : '😞', 200, 210, 64, '#fff', 400);
-      text(win ? 'KAMU MENANG!' : 'CPU MENANG', 200, 290, 40, win ? '#ffd166' : '#ff8a80', 900, 8);
+      text(win ? '🏆' : '😞', 200, 210 - (win ? hop : 0), 64, '#fff', 400);
+      letters(win ? 'KAMU MENANG!' : 'CPU MENANG', 290, 40, win ? '#ffd166' : '#ff8a80', oe, 8);
       text(sum(P) + '  -  ' + sum(C), 200, 345, 34, '#fff', 900, 6);
     }
     button('MAIN LAGI', BTN1, '#2ecc71', now);
@@ -700,6 +839,7 @@ function draw(now) {
 }
 
 function update(now) {
+  if (state === 'menu') playDemo(now);
   if (state === 'runup' && now - t0 >= RUNUP) cpuKick(now);
   if (state === 'kick' && now - t0 >= KICK_RUN) { const q = pending; pending = null; playerShoot(q.dx, q.dy, now, q.dev); }
   if (state === 'flight' && shot) {
@@ -719,21 +859,22 @@ requestAnimationFrame(loop);
 function pt(e) { return { x: (e.clientX - ox) / sc, y: (e.clientY - oy) / sc }; }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audio();
-  const p = pt(e), now = performance.now();
+  if (wipe) return;
+  const p = pt(e), now = performance.now(), hit = b => { const h = inBtn(p, b); if (h) { press = { b, t: now }; tone(520, 0.08, 0.12, 'triangle'); } return h; };
   if (state === 'menu') {
-    if (inBtn(p, BTN1)) { startPen(now); sfx.whistle(); }
-    else if (inBtn(p, BTN2)) { startFK(now); sfx.whistle(); }
+    if (hit(BTN1)) go(n => { startPen(n); sfx.whistle(); });
+    else if (hit(BTN2)) go(n => { startFK(n); sfx.whistle(); });
     return;
   }
   if (state === 'over') {
-    if (inBtn(p, BTN1)) { mode === 'fk' ? startFK(now) : startPen(now); sfx.whistle(); }
-    else if (inBtn(p, BTN2)) toMenu(now);
+    if (hit(BTN1)) go(n => { mode === 'fk' ? startFK(n) : startPen(n); sfx.whistle(); });
+    else if (hit(BTN2)) go(toMenu);
     return;
   }
-  if (Math.hypot(p.x - 376, p.y - 28) < 26) { toMenu(now); return; }
+  if (Math.hypot(p.x - 376, p.y - 28) < 26) { go(toMenu); return; }
   if (state === 'choose') {
-    if (inBtn(p, BTN1)) { state = 'aim'; sfx.short(); }
-    else if (inBtn(p, BTN2)) { FK.O = null; FK.wall = null; FK.k0 = null; state = 'pick'; goCam(CAMS.pick, now); }
+    if (hit(BTN1)) { state = 'aim'; sfx.short(); }
+    else if (hit(BTN2)) { FK.O = null; FK.wall = null; FK.k0 = null; state = 'pick'; goCam(CAMS.pick, now); }
     return;
   }
   if (state === 'pick') {
