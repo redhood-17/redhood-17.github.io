@@ -633,7 +633,6 @@ const get=(md,RES)=>md['_r'+RES]||(md['_r'+RES]=render(md,RES));
 return{models:M,get};
 })();
 
-[['Mobil F1','img/f1.png']].forEach(([n,src])=>{const im=new Image();im.src=src;PICS.push({n,d3:1,im})});
 M3.models.forEach(m=>PICS.push({n:m.n,d3:1,m}));
 {const CAT={Pesawat:'udara','Pesawat kecil':'udara',Helikopter:'udara','Balon udara':'udara','Kapal laut':'air','Perahu layar':'air','Kapal selam':'air',Roket:'angkasa'};PICS.forEach(p=>{p.k=p.k||CAT[p.n]||'darat'})}
 
