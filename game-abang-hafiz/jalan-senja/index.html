@@ -155,7 +155,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .brg.ajak>*{animation:ayo .8s}
 .pas{pointer-events:none}
 .angka{position:absolute;z-index:7;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#fff;border:4px solid var(--garis);color:var(--merah,#e5352b);font-size:62px;line-height:90px;text-align:center;pointer-events:none;animation:angka 1.05s both}
-@keyframes angka{0%{transform:scale(0)}25%{transform:scale(1.15)}40%,75%{transform:none}100%{transform:translateY(-30px) scale(.6);opacity:0}}
 .papan{position:absolute;background:#fff;border:4px solid var(--garis);border-radius:20px;text-align:center;color:#e5352b;font-size:58px;line-height:62px;padding:4px 14px 6px;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none}
 .papan i{display:flex;gap:6px;justify-content:center}.papan i b{width:14px;height:14px;border-radius:50%;background:#e5352b;border:2.500px solid var(--garis)}
 .papan.denyut{animation:denyut .5s 3}@keyframes denyut{50%{transform:translate(-50%,-50%) scale(1.2)}}
@@ -163,9 +162,28 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .bulat svg{width:62%!important;height:62%!important}
 .titik{position:absolute;display:flex;gap:7px;transform:translate(-50%,-50%);pointer-events:none}.titik b{width:20px;height:20px;border-radius:50%;border:3px solid var(--garis);background:#fff}.titik b.on{background:#2fc07a}
 #tangan{position:absolute;left:0;top:0;width:84px;height:84px;margin:-8px 0 0 -26px;z-index:8;opacity:0;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#setir,#setir svg,.melaju #mobilku .bd{animation:none!important}}
+/* garasi: kartu jatuh memantul, kendaraannya masuk dari kiri lalu mengerem, dan ngebut keluar saat dipilih */
+#garasi .kartu{animation:jatuhkartu .7s ease-out calc(var(--n)*.09s) both}
+@keyframes jatuhkartu{0%{transform:translateY(-90vh) rotate(-8deg)}52%{transform:none}64%{transform:scale(1.08,.88)}80%{transform:translateY(-4%) scale(.98,1.03)}}
+#garasi .kartu svg{transform-origin:50% 88%;animation:masukgarasi .75s cubic-bezier(.2,.75,.3,1) calc(var(--n)*.09s + .45s) both,siapjalan 1.1s ease-in-out calc(var(--n)*.17s + 1.3s) infinite}
+@keyframes masukgarasi{0%{transform:translateX(-120%)}70%{transform:translateX(5%) rotate(3deg)}85%{transform:translateX(-1%) rotate(-1.500deg)}}
+@keyframes siapjalan{0%,100%{transform:none}30%{transform:scale(1.03,.96)}55%{transform:translateY(-3%) scale(.98,1.02)}}
+#garasi .kartu.ngebut{z-index:2;overflow:visible;animation:none;transform:scale(1.06)}
+#garasi .kartu.ngebut svg{animation:ngebut .5s cubic-bezier(.6,-.35,.8,.6) both}
+@keyframes ngebut{25%{transform:translateX(-9%) rotate(-5deg)}to{transform:translateX(130vw)}}
+#garasi.memilih .kartu:not(.ngebut){animation:hilang .3s ease-in both}
+/* benda tugas muncul memantul, angka berputar masuk */
+.brg.isi{animation:jatuhbenda .62s ease-out calc(var(--n)*.07s) both}
+@keyframes jatuhbenda{0%{opacity:0;transform:translateY(-130px) scale(.7)}18%{opacity:1}55%{transform:none}68%{transform:scale(1.13,.86)}84%{transform:translateY(-5px) scale(.97,1.04)}}
+@keyframes angka{0%{transform:scale(0) rotate(-50deg)}22%{transform:scale(1.3) rotate(9deg)}34%{transform:scale(.94) rotate(-4deg)}44%,75%{transform:none}100%{transform:translateY(-46px) scale(.5);opacity:0}}
+/* garis angin saat melaju */
+#angin{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .5s}.melaju #angin{opacity:1}
+#angin i{position:absolute;right:-30vw;height:5px;border-radius:5px;background:#ffffffb0;animation:angin .9s linear infinite paused}.melaju #angin i{animation-play-state:running}
+@keyframes angin{to{transform:translateX(-160vw)}}
+@media (prefers-reduced-motion:reduce){#setir,#setir svg,.melaju #mobilku .bd,#garasi .kartu,#garasi .kartu svg,.brg.isi{animation:none!important}#angin{display:none}}
 </style>
 <div id="latar"></div>
+<div id="angin"><i style="top:22%;width:16vw"></i><i style="top:34%;width:26vw;animation-delay:-.35s;animation-duration:1.1s"></i><i style="top:45%;width:12vw;animation-delay:-.6s;animation-duration:.8s"></i><i style="top:54%;width:20vw;animation-delay:-.15s;animation-duration:1s"></i></div>
 <div id="panggung"></div>
 <button class="btn" id="kembali" aria-label="Kembali ke jalan senja"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#2c2f4a" stroke="#2c2f4a" stroke-width="1.800" stroke-linejoin="round"/></svg></button>
 <button id="setir" aria-label="Jadi sopir, pilih kendaraan"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#2c2f4a" stroke-width="19"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e5352b" stroke-width="12"/><path d="M14 46H86M50 54V86" stroke="#2c2f4a" stroke-width="17"/><path d="M16 46H84M50 54V84" stroke="#ff7a70" stroke-width="10"/><circle cx="50" cy="49" r="14" fill="#ffd93b" stroke="#2c2f4a" stroke-width="4"/></svg></button>
@@ -617,7 +635,7 @@ function svgSopir(t,o={}){const d=VD[t],H=simpan.hias[t]||0;let b;
  else b=badan(t);
  return tipis(`<svg viewBox="-4 -16 108 108" aria-hidden="true">${d.a2?d.a2+d.r.map(([x,y,r])=>`<g class="rd">${Cn(x,y,r,'#e8ebfa')}${Cn(x+r*.5,y,r*.2,G)}</g>`).join(''):''}<g class="bd">${d.ln?`<g class="ln">${lengan(t)}</g>`:''}${b}${hiasan(t,H,o.baru)}${(d.m||[]).map(([x,y,r])=>C(x,y,r,'#fff')+`<circle class="pp" cx="${x+r*.25}" cy="${y}" r="${r*.5}" fill="${G}"/>`).join('')}${d.s?L(`M${d.s[0]} ${d.s[1]}q${d.s[2]/2} ${d.s[2]*.55} ${d.s[2]} 0`):''}${d.sr?`<circle class="sr" cx="${d.sr[0]-4}" cy="${d.sr[1]}" r="8" fill="#ff4d5a"/><circle class="sr" cx="${d.sr[0]+4}" cy="${d.sr[1]}" r="8" fill="#7fb6ff"/>`:''}</g>${d.a2?'':(d.r||[]).map(([x,y,r])=>`<g class="rd">${Cn(x,y,r,G)}${Cn(x,y,r*.45,'#e8ebfa')}${Cn(x+r*.7,y,r*.13,'#8b90b4')}${Cn(x-r*.7,y,r*.13,'#8b90b4')}</g>`).join('')}</svg>`)}
 function gambarSopir(baru){const s=PJ,g=geo(),e=$('mobilku');e.style.cssText=`width:${108*g.u}px;height:${108*g.u}px;left:${g.cx-54*g.u}px;top:${g.by-97*g.u}px;`+(s.parkir||'');e.firstChild.innerHTML=svgSopir(s.t,{...s.rupa,baru})}
-const loncat=(tinggi=34,ms=460)=>$('mobilku').firstChild.animate([{transform:'none'},{transform:`translateY(${-tinggi}px) rotate(-3deg)`,offset:.45},{transform:'none',offset:.85},{transform:'scale(1.03,.96)',offset:.92},{transform:'none'}],{duration:ms,easing:'ease-out'});
+const loncat=(tinggi=34,ms=460)=>$('mobilku').firstChild.animate([{transform:'none'},{transform:'scale(1.05,.88)',offset:.14},{transform:`translateY(${-tinggi}px) rotate(-5deg) scale(.97,1.05)`,offset:.48},{transform:'none',offset:.76},{transform:'scale(1.08,.86)',offset:.85},{transform:'scale(.98,1.03)',offset:.93},{transform:'none'}],{duration:ms,easing:'ease-out'});
 const bingungBesar=()=>{bunyi.main('bingung');$('mobilku').firstChild.animate([0,-4,4,-3,3,0].map(a=>({transform:`rotate(${a}deg)`})),{duration:700})};
 
 /* ---------- pemandangan yang lewat ---------- */
@@ -754,8 +772,9 @@ const svgV2=t=>svgSopir(t,{}).replace(/class="(rd|bd|pp|ln)"/g,'');
 /* ---------- alur perjalanan ---------- */
 let sibukTirai=false;
 async function tirai(f){if(sibukTirai)return false;sibukTirai=true;$('tirai').classList.add('tutup');await tidur(480);f();await tidur(90);$('tirai').classList.remove('tutup');sibukTirai=false;return true}
-function garasi(b){bukaGarasi=b;document.body.classList.toggle('garasi',b);if(!b)return;bunyi.main('muncul');$('garasi').innerHTML='';SOPIR.forEach((t,i)=>{const k=document.createElement('button');k.className='kartu';k.dataset.t=t;k.setAttribute('aria-label','Jadi sopir '+NAMA[t]);k.style.setProperty('--n',i);k.style.setProperty('--w',VD[t].w);k.innerHTML=svgSopir(t);k.onclick=e=>{e.stopPropagation();bunyi.main(VD[t].h);garasi(false);berangkat(t)};$('garasi').append(k)})}
-$('setir').onclick=()=>garasi(true);$('garasi').onclick=()=>garasi(false);
+const tenangJS=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function garasi(b){$('garasi').classList.remove('memilih');bukaGarasi=b;document.body.classList.toggle('garasi',b);if(!b)return;bunyi.main('muncul');$('garasi').innerHTML='';SOPIR.forEach((t,i)=>{const k=document.createElement('button');k.className='kartu';k.dataset.t=t;k.setAttribute('aria-label','Jadi sopir '+NAMA[t]);k.style.setProperty('--n',i);k.style.setProperty('--w',VD[t].w);k.innerHTML=svgSopir(t);k.onclick=e=>{e.stopPropagation();const gr=$('garasi');if(gr.classList.contains('memilih'))return;gr.classList.add('memilih');k.classList.add('ngebut');bunyi.main(VD[t].h);setTimeout(()=>berangkat(t),tenangJS?0:260)};$('garasi').append(k)})}
+$('setir').onclick=()=>garasi(true);$('garasi').onclick=()=>{if(!$('garasi').classList.contains('memilih'))garasi(false)};
 const berangkat=t=>tirai(()=>{garasi(false);batal();dunia.mobil=[];dunia.pawai=null;dunia.serbuk=[];paksaSenja=false;PJ={t,i:0,G:0,diam:0,salah:0,rupa:{},parkir:'',bintang:[]};document.body.classList.add('sopir');$('latar').innerHTML='';ujungLatar=-60;kantongLatar=[];tata();pasangWaktu();perjalanan(PJ)});
 function keluar(sesudah){return tirai(()=>{PJ=null;TW=[];document.body.classList.remove('sopir','melaju');$('panggung').innerHTML='';$('latar').innerHTML='';delete $('adegan').dataset.p;tata();geserLatar();pasangWaktu();jeda=JEDA;dunia.serbuk=[];lukis();sesudah&&sesudah()})}
 $('kembali').onclick=()=>{bunyi.main('tekan');keluar()};
@@ -783,7 +802,8 @@ function cat(s){s.fase='cat';return new Promise(ok=>{const kini=warnaMobil(s.t),
 function langkahSopir(dt){const s=PJ;T+=dt;jamBersama(dt);mlm+=(0-mlm)*Math.min(1,dt*3);
  for(const e of[balon,heli])if(e.ak){e.at+=dt/1.3;if(e.at>=1){e.ak=null;e.at=0}}naikBalon(dt);
  geserLatar();if(s.fase=='jalan')for(const e of s.bintang){const x=e.X-s.G;e.style.transform=`translate(${x}px,${Math.sin(T*3+e.n)*6}px) rotate(${Math.sin(T*2+e.n)*12}deg)`;if(!e.ambil&&s.hop>T&&Math.abs(x-geo().cx)<geo().u*46)ambilBintang(e)}
- bunyi.mesin(document.body.classList.contains('melaju')?.7:0);
+ const mlj=document.body.classList.contains('melaju');bunyi.mesin(mlj?.7:0);
+ if(mlj&&!tenangJS&&s.fase=='jalan'&&!(s.hop>T)&&Math.random()<dt*11){const q=geo();sb('c',(q.cx-46*q.u)/Vk,(q.by-6*q.u)/Vk,rnd(-1.6,-.8),rnd(-.35,-.05),rnd(.5,.9),rnd(.05,.09),'rgba(255,255,255,.75)',0,{ba:1.6})}
  if(s.petunjuk&&(s.diam+=dt)>7){s.diam=0;s.petunjuk()}}
 $('panggung').addEventListener('pointerdown',e=>{if(!PJ)return;PJ.diam=Math.min(PJ.diam,2);if(PJ.fase=='jalan'&&!(PJ.hop>T)){PJ.hop=T+.6;loncat(rebah?30:58,600);bunyi.main(VD[PJ.t].h)}else if(e.target.id=='panggung')pxb(kilau,e.clientX,e.clientY,4)});
 
