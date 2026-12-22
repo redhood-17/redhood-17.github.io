@@ -353,8 +353,8 @@ Object.assign(fx,{letus(){noise(now(),.09,1900,1,.5);tone(900,now(),.12,'sine',.
 
 /* huruf hidup: mata bertengger di atas huruf supaya bentuk hurufnya tetap jelas */
 function hurufHidup(ch,col){const t=(dy,f,k)=>`<text x="100" y="${190+dy}" font-family="'Baloo 2',ui-rounded,system-ui,sans-serif" font-weight="800" font-size="190" text-anchor="middle" fill="${f}" stroke="${k}" stroke-width="16" stroke-linejoin="round" style="paint-order:stroke">${ch}</text>`,
-  m=x=>`<circle cx="${x}" cy="59" r="20" fill="${col}"/><circle cx="${x}" cy="59" r="16" fill="#fff"/><g class="mt"><circle cx="${x+3}" cy="61" r="8.500" fill="#2d1740"/><circle cx="${x}" cy="57" r="3" fill="#fff"/></g>`;
-  return `<svg class="hh hidup" viewBox="0 0 200 230" aria-hidden="true"><ellipse cx="100" cy="222" rx="66" ry="7" fill="#2d1740" opacity=".18"/><path d="M74 190v24M126 190v24" stroke="#3b2352" stroke-width="9" stroke-linecap="round"/><path d="M58 220q0-13 17-13h6v13zM142 220q0-13-17-13h-6v13z" fill="#e5352b" stroke="#e5352b" stroke-width="4" stroke-linejoin="round"/>${t(7,'rgba(45,23,64,.3)','rgba(45,23,64,.25)')}${t(0,col,'#fff')}${m(80)}${m(122)}</svg>`}
+  m=x=>`<circle cx="${x}" cy="60" r="13" fill="${col}"/><circle cx="${x}" cy="60" r="10.5" fill="#fff"/><g class="mt"><circle cx="${x+2}" cy="61.5" r="5.5" fill="#2d1740"/><circle cx="${x}" cy="59" r="2" fill="#fff"/></g>`;
+  return `<svg class="hh hidup" viewBox="0 0 200 230" aria-hidden="true"><ellipse cx="100" cy="222" rx="66" ry="7" fill="#2d1740" opacity=".18"/><path d="M74 190v24M126 190v24" stroke="#3b2352" stroke-width="9" stroke-linecap="round"/><path d="M58 220q0-13 17-13h6v13zM142 220q0-13-17-13h-6v13z" fill="#e5352b" stroke="#e5352b" stroke-width="4" stroke-linejoin="round"/>${t(7,'rgba(45,23,64,.3)','rgba(45,23,64,.25)')}${t(0,col,'#fff')}${m(85)}${m(117)}</svg>`}
 
 /* ---------- panggung ---------- */
 let W=0,H=0,ty=0,port=true,mode='home',phase='idle',gen=0,st={set:0,round:0},cur=null,target=null,HL={},Z={},ZC={},salah=0,idle=0,selesaiSet=null;
