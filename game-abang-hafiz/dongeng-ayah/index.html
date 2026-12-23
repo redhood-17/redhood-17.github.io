@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dongeng Ayah</title>
+<meta name="claude:search" content="Dongeng Ayah adalah buku dongeng bergambar bergerak untuk dibacakan ayah kepada anaknya. Ada rak berisi empat buku: tidak memukul, berbagi, jujur, dan tidur tepat waktu. Tiap halaman berisi gambar kartun yang bergerak, kalimat besar untuk dibaca, dan suara suasana seperti ombak, hujan, burung, atau jangkrik. Tidak ada suara orang bercerita. Di akhir buku ada pelajaran dan pertanyaan untuk anak. Mirip buku cerita bergambar atau picture book interaktif.">
+<meta name="description" content="Buku dongeng bergambar bergerak untuk dibacakan Ayah, dengan suara suasana dan pelajaran di tiap cerita.">
+<meta name="theme-color" content="#2a2358">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<script src="waktu.js"></script>
+<style>
+:root{color-scheme:only light;--garis:#2c2f4a;--merah:#e5352b;--boing:cubic-bezier(.3,1.7,.5,1);
+  --ki:max(16px,env(safe-area-inset-left));--ka:max(16px,env(safe-area-inset-right));--at:max(12px,env(safe-area-inset-top));--ba:max(14px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#2a2358;color:#fff;font:500 18px/1.4 "Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:3px}
+svg{display:block}[hidden]{display:none!important}
+.ic{width:60px;height:60px;border-radius:20px;background:var(--merah);box-shadow:0 5px 0 #a81d1a;display:grid;place-items:center;flex:none;transition:transform .12s}
+.ic:active{transform:translateY(4px) scale(.95)}.ic svg{width:36px;height:36px}
+/* HP yang berat menggambar: gerak kamera dan hiasan dimatikan, gerak tokoh tetap */
+.ringan .kamera,.ringan .jauh,.ringan .dekat,.ringan .geser,.ringan .alir,.ringan .kerlip,.ringan .denyut,.ringan .rumput .ayun{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* ---------- rak buku ---------- */
+#rak{position:absolute;inset:0;overflow:hidden auto;display:flex;flex-direction:column;background:linear-gradient(#1c1a48,#3a2c72 60%,#4c3580)}
+#kamar{width:100%;height:64px;flex:none;margin:10px 0 -14px;overflow:visible;pointer-events:none}
+.atas{position:relative;display:flex;align-items:center;gap:16px;padding:var(--at) var(--ka) 0 var(--ki)}
+.atas h1{font-size:clamp(32px,9.4vw,50px);line-height:.95;font-weight:800;text-shadow:0 4px 0 #16133a}
+.atas p{font-size:17px;line-height:1.25;color:#ddd6ff;margin-top:4px}
+#buku{position:relative;list-style:none;padding:0;margin:auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(10px,2.4svh,26px);padding-block:18px calc(var(--ba) + 8px)}
+#buku li{position:relative;display:flex;flex-direction:column;align-items:center}
+/* papan kayu di bawah buku, menyambung dari tepi ke tepi */
+#buku .papan{align-self:stretch;height:44px;background:linear-gradient(#e9a25a 0 7px,#c67a38 7px 37px,#8f5324 37px);display:grid;place-items:center;font-weight:800;font-size:clamp(16px,4.3vw,20px);line-height:1;padding-top:3px;color:#fff;text-shadow:0 2px 0 #7a431a}
+.b{position:relative;height:min(31svh,54vw,330px);aspect-ratio:3/3.9;border-radius:7px 14px 14px 7px;background:var(--w);box-shadow:inset 0 0 0 4px var(--garis),7px -5px 0 -1px #fff6e0,7px -5px 0 2px var(--garis);transition:transform .35s var(--boing);animation:buku 5s ease-in-out infinite;animation-delay:calc(var(--n)*-1.3s);transform-origin:50% 100%}
+@keyframes buku{0%,86%,100%{rotate:0deg}90%{rotate:-2.5deg}94%{rotate:2deg}}
+.b:active{transform:scale(.94)}
+.b svg{position:absolute;inset:4px 4px 4px 18px;width:calc(100% - 22px);height:calc(100% - 8px);border-radius:0 10px 10px 0;overflow:hidden}
+.b strong{position:absolute;left:20px;right:6px;top:9px;font-size:clamp(17px,calc(min(31svh,54vw,330px)*.098),30px);line-height:1;text-align:center;font-weight:800;-webkit-text-stroke:6px var(--w);paint-order:stroke fill;text-wrap:balance}
+@media(min-width:760px),(orientation:landscape){#buku{grid-template-columns:repeat(4,minmax(0,1fr))}.b{height:min(54svh,27vw,360px)}.b strong{font-size:clamp(16px,2.7vw,30px)}}
+
+/* ---------- buku terbuka ---------- */
+#cerita{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--dasar);transition:background .8s}
+#gambar{position:relative;overflow:hidden;touch-action:pan-y}
+#gambar::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(24,10,54,.3))}
+#gambar svg.ad{position:absolute;inset:0;width:100%;height:100%}
+#gambar svg.ad.baru{animation:bulat .8s ease-in-out both}
+@keyframes bulat{from{clip-path:circle(0 at var(--bx,85%) 100%)}to{clip-path:circle(150% at var(--bx,85%) 100%)}}
+.tk{cursor:pointer}
+#alat{position:absolute;z-index:2;left:var(--ki);right:var(--ka);top:var(--at);display:flex;justify-content:space-between;pointer-events:none}
+#alat>*{pointer-events:auto}
+#teks{position:relative;z-index:1;display:flex;flex-direction:column;padding:4px var(--ka) var(--ba) var(--ki);min-height:43svh}
+#teks::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:20px;background:var(--dasar);transition:background .8s;clip-path:polygon(0 60%,8% 34%,17% 55%,28% 22%,40% 48%,52% 18%,63% 46%,75% 20%,86% 50%,94% 30%,100% 56%,100% 100%,0 100%)}
+#isi{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;width:100%;max-width:640px;margin:0 auto;font-size:clamp(19px,5.7vw,26px);line-height:1.34;text-wrap:pretty}
+#isi.akhir{font-size:clamp(18px,5.2vw,24px)}
+#isi b{font-weight:800;font-size:1.22em;line-height:1;color:var(--seru)}
+#isi.ganti>*{animation:naik .5s ease-out both}#isi.ganti>*:nth-child(2){animation-delay:.12s}#isi.ganti>*:nth-child(3){animation-delay:.24s}#isi.ganti>*:nth-child(4){animation-delay:.36s}
+@keyframes naik{from{opacity:0;transform:translateY(14px)}}
+#isi h2{font-size:1.32em;line-height:1.08;font-weight:800;color:var(--seru);text-wrap:balance}
+#isi h3{font-size:1em;font-weight:800;line-height:1.2;margin-top:.1em}
+#isi ul{padding-left:1.1em;font-size:.95em;line-height:1.28}#isi li+li{margin-top:.2em}#isi .ayo{font-size:.95em;line-height:1.28}
+#nav{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:640px;margin:12px auto 0}
+.pn{width:84px;height:64px;border-radius:24px;background:#fff;color:var(--dasar);box-shadow:0 5px 0 rgba(0,0,0,.3);display:grid;place-items:center;flex:none;transition:transform .12s}
+.pn:active{transform:translateY(4px) scale(.96)}.pn svg{width:34px;height:34px}.pn.off{visibility:hidden}
+#titik{display:flex;gap:clamp(4px,1.6vw,7px);justify-content:center}
+#titik i{width:9px;height:9px;flex:none;border-radius:9px;background:#fff;opacity:.32;transition:.3s}#titik i.on{opacity:1;width:20px;background:var(--seru)}
+@media(min-width:700px) and (min-height:700px){.ic{width:78px;height:78px;border-radius:26px}.ic svg{width:48px;height:48px}.pn{width:120px;height:82px;border-radius:30px}.pn svg{width:44px;height:44px}#titik{gap:10px}#titik i{width:13px;height:13px}#titik i.on{width:32px}
+  #isi,#nav{max-width:700px}#isi{font-size:clamp(24px,4.1vw,36px)}#isi.akhir{font-size:clamp(23px,3.7vw,32px)}#teks{padding-bottom:calc(var(--ba) + 12px)}#alat{top:calc(var(--at) + 8px)}
+  .atas{padding-top:calc(var(--at) + 14px);padding-left:28px;gap:22px}.atas h1{font-size:62px}.atas p{font-size:23px}#buku .papan{height:58px;font-size:26px}}
+@media(min-width:700px) and (orientation:portrait){#buku{grid-template-columns:repeat(2,minmax(0,1fr))}.b{height:min(31svh,54vw)}.b strong{font-size:min(3svh,38px)}}
+@media(max-height:700px) and (orientation:portrait){#isi,#isi.akhir{font-size:18px}#teks{min-height:46svh}.pn{height:54px}}
+@media(orientation:landscape){#cerita{grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}#teks{min-height:0;overflow:auto;padding:calc(var(--at) + 6px) calc(var(--ka) + 10px) var(--ba) 22px}#teks::before{display:none}#isi,#isi.akhir{font-size:clamp(17px,min(2.7vw,4.7svh),36px)}@media(max-height:480px){.pn{height:50px}#nav{margin-top:6px}}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="cat"><radialGradient id="bayang"><stop offset="0" stop-color="#1d1038" stop-opacity=".5"/><stop offset=".6" stop-color="#1d1038" stop-opacity=".26"/><stop offset="1" stop-color="#1d1038" stop-opacity="0"/></radialGradient></defs></svg>
+<section id="rak">
+  <div class="atas">
+    <a class="ic" id="pulang" href="https://redhood-17.github.io/#hafiz" aria-label="Pulang ke beranda"><svg viewBox="0 0 24 24"><path d="M3 11.500L12 3.500l9 8V21h-6.200v-5.800H9.200V21H3z" fill="#fff" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg></a>
+    <div><h1>Dongeng Ayah</h1><p>Ayah membaca, Abang Hafiz mendengar.</p></div>
+  </div>
+  <svg id="kamar" aria-hidden="true"></svg>
+  <ul id="buku"></ul>
+</section>
+
+<main id="cerita" hidden>
+  <div id="gambar"></div>
+  <div id="alat">
+    <button class="ic" id="tutup" aria-label="Kembali ke rak buku"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20.500h18M5 17V5h4v12zM9 17V7h4v10zM14.300 7.200l3.700-1.200L21 16.200 17.300 17.400z"/></svg></button>
+    <button class="ic" id="mute" aria-label="Matikan suara"></button>
+  </div>
+  <div id="teks">
+    <div id="isi" aria-live="polite"></div>
+    <div id="nav">
+      <button class="pn" id="mundur" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24"><path d="M15.500 4.500L7 12l8.500 7.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="titik" aria-hidden="true"></div>
+      <button class="pn" id="maju" aria-label="Halaman berikutnya"></button>
+    </div>
+  </div>
+</main>
+
+<style>
+/* ---------- gerak gambar; keadaan dasar selalu keadaan akhir ---------- */
+.ad *,.b *,#kamar *{transform-box:view-box}
+.k{stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.g{fill:none;stroke:#3a1f52;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ad g,.ad path,.b g,#kamar g{transform-origin:0 0}
+/* kamera: mundur pelan saat halaman dibuka, lalu terus melayang halus; latar jauh dan ilalang depan bergeser beda laju */
+.kamMasuk{animation:kamMasuk 2s cubic-bezier(.15,.7,.2,1) both}@keyframes kamMasuk{from{transform:translate(-40px,-62px) scale(1.2)}}
+.kamera{animation:kamera 16s ease-in-out infinite alternate}@keyframes kamera{from{transform:translate(0,0) scale(1)}to{transform:translate(-9px,-13px) scale(1.045)}}
+.jauh{animation:jauh 16s ease-in-out infinite alternate}@keyframes jauh{to{transform:translateX(calc(var(--p)*-1))}}
+.dekat{animation:dekat 16s ease-in-out infinite alternate}@keyframes dekat{from{transform:translateX(7px)}to{transform:translateX(-13px)}}
+.guncang{animation:guncang .5s linear var(--gd) both}@keyframes guncang{0%,100%{transform:none}15%{transform:translate(-7px,5px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,3px)}60%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
+.kepala{animation:kepala 4s ease-in-out infinite alternate}@keyframes kepala{from{transform:rotate(calc(var(--r)*-1))}to{transform:rotate(var(--r))}}
+.tangan{animation:tangan 2.6s ease-in-out infinite alternate}@keyframes tangan{from{transform:rotate(calc(var(--r)*-.35))}to{transform:rotate(var(--r))}}
+.langkah{animation:langkah .7s ease-in-out infinite}@keyframes langkah{0%,50%,100%{transform:none}25%{transform:translateY(-9px) rotate(-12deg)}}
+.lirik{animation:lirik 6s ease-in-out infinite;animation-delay:inherit}@keyframes lirik{0%,46%,100%{transform:none}52%,64%{transform:translateX(2.500px)}70%,82%{transform:translateX(-2.500px)}}
+.ngomong{animation:ngomong .42s ease-in-out infinite alternate}@keyframes ngomong{from{transform:scale(1.04,.55)}to{transform:scale(.94,1.12)}}
+.tertawa{animation:tertawa .5s ease-in-out infinite alternate}@keyframes tertawa{from{transform:scale(1,.86)}to{transform:scale(1.05,1.08)}}
+.debu{opacity:0;animation:debu 1.1s ease-out var(--d) both}@keyframes debu{0%{transform:scale(.2);opacity:0}8%{opacity:.95}100%{transform:translate(var(--x),var(--y)) scale(1.7);opacity:0}}
+.ciprat{animation:ciprat .9s ease-out var(--d) infinite}@keyframes ciprat{0%{transform:scale(0);opacity:1}45%{transform:none;opacity:.9}70%,100%{transform:translateY(-3px);opacity:0}}
+.daun{animation:daun 2.6s linear var(--d) infinite}@keyframes daun{0%{transform:none}35%{transform:translate(170px,-34px) rotate(260deg)}70%{transform:translate(340px,26px) rotate(520deg)}100%{transform:translate(540px,-20px) rotate(760deg)}}
+.ombak{animation:ombak 6s ease-in-out infinite alternate}@keyframes ombak{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+.kepak2{animation:kepak2 .28s ease-in-out infinite alternate}@keyframes kepak2{to{transform:scaleX(.35)}}
+.lesat{opacity:0;animation:lesat 9s linear 3s infinite}@keyframes lesat{0%{transform:translate(330px,20px);opacity:0}1%{opacity:1}8%{transform:translate(60px,130px);opacity:0}100%{transform:translate(60px,130px);opacity:0}}
+.napas{animation:napas 3s ease-in-out infinite}@keyframes napas{50%{transform:scale(1.025,.965)}}
+.ayun{animation:ayun 3.6s ease-in-out infinite alternate}@keyframes ayun{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.apung{animation:apung 3.2s ease-in-out infinite}@keyframes apung{50%{transform:translateY(-9px)}}
+.geser{animation:geser 24s ease-in-out infinite alternate}@keyframes geser{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
+.kedip .mb{transform-box:fill-box;transform-origin:center;animation:kedip 4s linear infinite;animation-delay:inherit}
+@keyframes kedip{0%,93%,100%{transform:none}96.500%{transform:scaleY(.08)}}
+.ki{animation:ki 1.3s cubic-bezier(.3,1.25,.5,1) var(--d,0s) both}@keyframes ki{from{transform:translateX(-330px)}}
+.ka{animation:ka 1.3s cubic-bezier(.3,1.25,.5,1) var(--d,0s) both}@keyframes ka{from{transform:translateX(330px)}}
+.pergi{animation:pergi 3.4s ease-in-out .5s both}@keyframes pergi{from{transform:translateX(-120px)}}
+.jatuh{animation:jatuh 1.1s var(--d,0s) both}@keyframes jatuh{0%{transform:translateY(-430px);animation-timing-function:ease-in}50%{transform:scale(1.15,.8);animation-timing-function:ease-out}68%{transform:translateY(-34px) scale(.96,1.05);animation-timing-function:ease-in}84%{transform:scale(1.07,.92)}100%{transform:none}}
+.muncul{animation:muncul .7s var(--boing) var(--d,0s) both}@keyframes muncul{from{transform:scale(0)}}
+.hilang{opacity:0;animation:hilang .3s linear var(--d,0s) both}@keyframes hilang{from{opacity:1}to{opacity:0}}
+.nongol{animation:nongol .3s linear var(--d,0s) both}@keyframes nongol{from{opacity:0}}
+.loncat{animation:loncat 1.1s ease-in-out var(--d,0s) infinite}@keyframes loncat{0%,56%,100%{transform:none}10%{transform:scale(1.08,.9)}32%{transform:translateY(-24px) scale(.97,1.04)}48%{transform:scale(1.06,.92)}}
+.gigil{animation:gigil .16s linear infinite}@keyframes gigil{25%{transform:translateX(-1.500px)}75%{transform:translateX(1.500px)}}
+.geleng{animation:geleng 1.1s ease-in-out infinite}@keyframes geleng{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.putar{animation:putar var(--t,1.4s) linear infinite}@keyframes putar{to{transform:rotate(360deg)}}
+.denyut{animation:denyut 1.2s ease-in-out infinite}@keyframes denyut{50%{transform:scale(1.14)}}
+.kerlip{animation:kerlip 2.6s ease-in-out var(--d,0s) infinite}@keyframes kerlip{50%{opacity:.2}}
+.alir{animation:alir var(--t,9s) linear infinite}@keyframes alir{to{transform:translateX(-120px)}}
+.hujan{animation:hujan var(--t,.8s) linear infinite}@keyframes hujan{to{transform:translate(-40px,240px)}}
+.riak{animation:riak 1.3s ease-out var(--d,0s) infinite}@keyframes riak{from{transform:scale(.1);opacity:1}to{transform:scale(1);opacity:0}}
+.tetes{animation:tetes 1.5s ease-in var(--d,0s) infinite}@keyframes tetes{0%{transform:scale(0)}25%{transform:none;opacity:1}100%{transform:translateY(46px);opacity:0}}
+.naiki{animation:naiki 2.6s ease-out var(--d,0s) infinite}@keyframes naiki{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(12px,-64px) scale(1.15);opacity:0}}
+.sendi{transform:rotate(var(--a))}
+.gali{animation:gali 1.35s ease-in-out infinite alternate}@keyframes gali{from{transform:rotate(calc(var(--a) - 32deg))}to{transform:rotate(calc(var(--a) + 10deg))}}
+.pukul{animation:pukul 1.9s both}@keyframes pukul{0%,45%{transform:rotate(calc(var(--a) - 62deg));animation-timing-function:cubic-bezier(.7,0,1,.6)}66%{transform:rotate(calc(var(--a) + 6deg))}80%{transform:rotate(calc(var(--a) - 9deg))}100%{transform:rotate(var(--a))}}
+.elus{animation:elus 1.6s ease-in-out infinite}@keyframes elus{50%{transform:rotate(calc(var(--a) + 13deg))}}
+.dipukul{animation:dipukul .7s ease-out 1.2s both}@keyframes dipukul{0%{transform:none}20%{transform:translate(12px,4px) rotate(5deg)}45%{transform:translateX(-6px) rotate(-3deg)}70%{transform:translateX(3px)}}
+.roboh{animation:roboh .9s cubic-bezier(.6,0,.9,.6) var(--d,0s) both;opacity:0}@keyframes roboh{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(var(--x,0),14px) rotate(var(--r,60deg)) scale(1,.5);opacity:0}}
+.tarik{animation:tarik 8s ease-in-out infinite}@keyframes tarik{0%,100%{transform:scale(.62)}45%,55%{transform:scale(1.25)}}
+.jalan{animation:jalan .7s ease-in-out infinite}@keyframes jalan{25%{transform:translateY(-4px) rotate(-2.500deg)}75%{transform:translateY(-4px) rotate(2.500deg)}}
+.bersin{animation:bersin 3s ease-in-out .6s infinite}@keyframes bersin{0%,55%,100%{transform:none}72%{transform:translateY(-6px) scale(.97,1.06) rotate(5deg)}80%{transform:translateY(5px) scale(1.09,.9) rotate(-6deg)}}
+.lepas{animation:lepas 2.6s cubic-bezier(.4,0,.4,1) .7s both}@keyframes lepas{0%{transform:translate(-205px,120px) rotate(-28deg)}35%{transform:translate(-150px,-70px) rotate(-70deg)}65%{transform:translate(-50px,-50px) rotate(30deg)}100%{transform:none}}
+.hembus{stroke-dasharray:90 400;animation:hembus 1.5s linear var(--d,0s) infinite}@keyframes hembus{from{stroke-dashoffset:90}to{stroke-dashoffset:-400}}
+.condong{animation:condong 1.1s ease-in-out infinite alternate}@keyframes condong{from{transform:skewX(-3deg)}to{transform:skewX(-10deg)}}
+.pantul{animation:pantul .8s infinite}@keyframes pantul{0%,100%{transform:scale(1.14,.86);animation-timing-function:cubic-bezier(.1,.5,.4,1)}50%{transform:translateY(-120px);animation-timing-function:cubic-bezier(.6,0,.9,.5)}}
+.tendang{animation:tendang 1.9s .5s both}@keyframes tendang{0%{transform:translate(-215px,0)}35%{transform:translate(-120px,-210px)}60%{transform:translate(0,-36px);animation-timing-function:ease-out}75%{transform:translate(-26px,-46px);animation-timing-function:ease-in}90%{transform:translate(-40px,0)}100%{transform:translate(-46px,0)}}
+.pecah{animation:pecah .7s cubic-bezier(.1,.7,.5,1) var(--d,0s) both}@keyframes pecah{0%{transform:translate(var(--x),var(--y)) scale(.6);opacity:0}1%{opacity:1}50%{transform:translate(0,-30px) rotate(-40deg);opacity:1}}
+.sapu{animation:sapu .9s ease-in-out infinite alternate}@keyframes sapu{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
+.gelinding{animation:gelinding 2.2s cubic-bezier(.4,0,.7,1) .9s both;opacity:0}@keyframes gelinding{0%{transform:none;opacity:1}30%{transform:translate(-46px,70px) rotate(-120deg)}90%{opacity:1}100%{transform:translate(-210px,100px) rotate(-420deg);opacity:0}}
+.tumbuh{animation:tumbuh 1.6s cubic-bezier(.3,1.4,.5,1) 1.2s both}@keyframes tumbuh{from{transform:scale(.7,.1)}}
+.semprot{stroke-dasharray:5 11;animation:semprot .35s linear infinite}@keyframes semprot{to{stroke-dashoffset:-16}}
+.baling{animation:baling var(--t,.16s) linear infinite}@keyframes baling{50%{transform:scaleX(.18)}}
+.oleng{animation:oleng 4s ease-in-out infinite}@keyframes oleng{0%,100%{transform:translate(-22px,0) rotate(-13deg)}50%{transform:translate(24px,16px) rotate(13deg)}}
+.kejar{animation:kejar 5s ease-in-out infinite}@keyframes kejar{0%,100%{transform:translate(-26px,16px) rotate(6deg)}50%{transform:translate(26px,-18px) rotate(-7deg)}}
+.kunang{animation:kunang 6s ease-in-out var(--d,0s) infinite}@keyframes kunang{25%{transform:translate(24px,-22px)}50%{transform:translate(44px,6px)}75%{transform:translate(12px,18px)}}
+.selimut{animation:napas 3.6s ease-in-out infinite}
+.kibar{animation:kibar 1.4s ease-in-out infinite alternate}@keyframes kibar{from{transform:skewY(-7deg)}to{transform:skewY(8deg) scaleX(.92)}}
+.kepak{animation:kepak .7s ease-in-out infinite alternate}@keyframes kepak{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+.terbang{animation:terbang 17s linear var(--d,0s) infinite}@keyframes terbang{from{transform:translateX(560px)}to{transform:translateX(-300px)}}
+.telinga{animation:telinga 2.8s ease-in-out infinite}@keyframes telinga{0%,60%,100%{transform:none}75%{transform:rotate(var(--r,10deg))}}
+</style>
+
+<script>
+{
+/* =====================================================================
+   1. BAGIAN GAMBAR. Semua digambar dengan kode; kotak gambar 400 x 440.
+   ===================================================================== */
+const GR='#2c2f4a';
+let nomor=0;
+/* Warna bervolume: tiap warna polos di bentuk class="k" diganti gradasi (terang di atas, teduh di bawah)
+   dan garis tepinya memakai warna itu sendiri yang lebih tua. Semua gradasi dikumpulkan di #cat. */
+const cat=document.getElementById('cat'),punya=new Set();
+const rgb=c=>{c=c.slice(1);if(c.length===3)c=c.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(c.substr(i,2),16))};
+const aduk=(p,q,k)=>{const x=rgb(p),y=rgb(q);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const tepi=c=>aduk(c,'#3a1f52',.52);
+function warna(c){const id='w'+c.slice(1);if(!punya.has(id)){punya.add(id);cat.insertAdjacentHTML('beforeend',`<linearGradient id="${id}" x1=".25" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${aduk(c,'#fffbe8',.34)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${aduk(c,'#5b2f86',.26)}"/></linearGradient>`)}return`url(#${id})`}
+function sinar(c){const id='c'+c.slice(1);if(!punya.has(id)){punya.add(id);cat.insertAdjacentHTML('beforeend',`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".35" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`)}return`url(#${id})`}
+function tegak(y1,y2,...w){const id='t'+(++nomor);return[`<defs><linearGradient id="${id}" x1="0" y1="${y1}" x2="0" y2="${y2}" gradientUnits="userSpaceOnUse">${w.map((c,i)=>`<stop offset="${i/(w.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`,`url(#${id})`]}
+const halus=s=>s.replace(/<(?:path|rect|circle|ellipse)\b[^>]*\bclass="k"[^>]*>/g,t=>t.replace(/fill="(#[0-9a-fA-F]{3,6})"/,(_,c)=>`fill="${warna(c)}" stroke="${tepi(c)}"`));
+/* debu yang menyembur saat ada benturan */
+const debu=(x,y,t,w='#fff3d6',n=9,j=62)=>G(x,y,1,ulang(n,i=>{const a=Math.PI*(1.04+.92*i/(n-1)),q=j*(.7+(i*7%5)*.12);return A('debu',bulat(0,0,7+i*5%6,w),`--d:${t}s;--x:${(Math.cos(a)*q).toFixed()}px;--y:${(Math.sin(a)*q*.62).toFixed()}px`)}));
+/* lapisan latar yang bergeser pelan mengikuti kamera */
+const lapisan2=(p,isi)=>A('jauh',isi,`--p:${p}px`);
+const G=(x,y,s,isi)=>`<g transform="translate(${x} ${y}) scale(${s})">${isi}</g>`;            // letak
+const A=(kelas,isi,gaya='')=>`<g class="${kelas}"${gaya?` style="${gaya}"`:''}>${isi}</g>`;     // gerak
+const T=isi=>`<g class="tk"><g class="hop">${isi}</g></g>`;                                     // bisa disentuh
+const ulang=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const kotak=(x,y,w,h,r,f,k='k')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" class="${k}"/>`;
+const bulat=(x,y,r,f,k='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${k?` class="${k}"`:''}/>`;
+const jalur=(d,f,k='k')=>`<path d="${d}" fill="${f}"${k?` class="${k}"`:''}/>`;
+const batang=(d,l,w)=>`<path d="${d}" fill="none" stroke="${tepi(w)}" stroke-width="${l+5}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${w}" stroke-width="${l}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${aduk(w,'#fffbe8',.55)}" stroke-width="${l*.26}" stroke-linecap="round" stroke-linejoin="round" transform="translate(-${(l*.16).toFixed(1)} -${(l*.2).toFixed(1)})" opacity=".7"/>`;
+const kilap=(d,l=5,o=.55)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${l}" stroke-linecap="round" opacity="${o}"/>`;
+
+/* wajah: selalu dua mata. m = suasana hati, l = arah lirik */
+const MATA={sedih:'buka',takut:'buka',marah:'buka',kaget:'besar',lega:'tutupS',gembira:'tutupS',tidur:'tutupT',nangis:'tutupN',kantuk:'setengah',uap:'tutupT'};
+const MULUT={
+  senyum:'<path class="g" d="M-10 19Q0 31 10 19"/>',
+  tawa:'<path class="k" d="M-12 17H12Q11 35 0 35T-12 17z" fill="#8c2436"/><path d="M-6 30q6-6 12 0-2 4-6 4t-6-4z" fill="#ff8f9c"/>',
+  sedih:'<path class="g" d="M-9 28Q0 17 9 28"/>',
+  nangis:'<path class="k" d="M-12 33Q-10 17 0 17T12 33Q0 27-12 33z" fill="#8c2436"/>',
+  kaget:'<ellipse class="k" cx="0" cy="27" rx="6" ry="8" fill="#8c2436"/>',
+  marah:'<path class="k" d="M-12 30Q-10 19 0 19T12 30z" fill="#fff"/><path class="g" d="M-4 20v9M4 20v9" style="stroke-width:2"/>',
+  takut:'<path class="g" d="M-12 25q3-6 6 0t6 0 6 0 6 0"/>',
+  datar:'<path class="g" d="M-7 25H8"/>',
+  kantuk:'<path class="g" d="M-6 25q6 4 12 0"/>',
+  uap:'<ellipse class="k" cx="0" cy="29" rx="10" ry="12" fill="#8c2436"/><path d="M-6 35q6-6 12 0-2 5-6 5t-6-5z" fill="#ff8f9c"/>',
+  tidur:'<path class="g" d="M-5 24q5 5 10 0"/>',
+  bicara:'<path class="k" d="M-9 19H9Q8 31 0 31T-9 19z" fill="#8c2436"/>'
+};
+function muka(m,{x=0,y=0,s=1,l=[0,0],j=15,mx=0,my=0,pipi='#ff9a8f',lentik=0,dl=0}={}){
+  const jenis=MATA[m]||'buka',mata=k=>{const c=k*j;
+    if(jenis==='tutupS')return`<path class="g" d="M${c-9} 4q9-13 18 0" style="stroke-width:4"/>`;
+    if(jenis==='tutupT')return`<path class="g" d="M${c-9} 0q9 9 18 0" style="stroke-width:4"/>`;
+    if(jenis==='tutupN')return`<path class="g" d="M${c-9} 3q9-8 18 0" style="stroke-width:4"/>`;
+    const b=jenis==='besar'?1.2:1,p=jenis==='besar'?5:7.600;
+    return`<g class="mb"><ellipse class="k" cx="${c}" cy="0" rx="${10*b}" ry="${12*b}" fill="#fff"/><g class="lirik"><circle cx="${c+l[0]*.7}" cy="${1+l[1]*.7}" r="${p}" fill="#2a1a3e"/><circle cx="${c+l[0]*.7+2.6}" cy="${l[1]*.7-2.4}" r="${p*.38}" fill="#fff"/><circle cx="${c+l[0]*.7-2.4}" cy="${l[1]*.7+4}" r="${p*.18}" fill="#fff"/></g>${jenis==='setengah'?`<path d="M${c-11} 1a11 13 0 0 1 22 0z" fill="var(--kl,#fff)" class="k" stroke="#3a1f52"/>`:''}</g>`+(lentik?`<path class="g" d="M${c+k*9}-8l${k*7}-5M${c+k*11}-2l${k*7}-2" style="stroke-width:2.500"/>`:'')};
+  const alis=m==='marah'?`<path class="g" d="M${-j-11}-20L${-j+8}-11M${j+11}-20L${j-8}-11" style="stroke-width:5"/>`
+    :/sedih|takut|nangis/.test(m)?`<path class="g" d="M${-j-9}-13L${-j+6}-19M${j+9}-13L${j-6}-19" style="stroke-width:3.500"/>`:'';
+  const air=m==='nangis'?[-1,1].map(k=>`<g transform="translate(${k*(j+4)} 8)">${ulang(2,i=>A('tetes','<path d="M0-6Q7 4 0 8T0-6z" fill="#7fd6ff" stroke="#2c2f4a" stroke-width="2"/>',`--d:${i*.75}s`))}</g>`).join(''):'';
+  return`<g transform="translate(${x} ${y}) scale(${s})" class="kedip" style="animation-delay:-${dl}s"><ellipse cx="${-j-9}" cy="17" rx="6" ry="4" fill="${pipi}" opacity=".75"/><ellipse cx="${j+9}" cy="17" rx="6" ry="4" fill="${pipi}" opacity=".75"/>${mata(-1)}${mata(1)}${alis}<g transform="translate(${mx} ${my+20})"><g class="${/bicara/.test(m)?'ngomong':/tawa|gembira/.test(m)?'tertawa':''}"><g transform="translate(0 -20)">${MULUT[m]||MULUT[{lega:'senyum',gembira:'tawa',lirik:'datar'}[m]]||MULUT.senyum}</g></g></g>${air}</g>`}
+
+const bayang=(r,x=0)=>`<ellipse cx="${x}" cy="1" rx="${r}" ry="${r*.13}" fill="url(#bayang)"/>`;
+const hati=(w='#ff5a6e')=>`<path class="k" d="M0 8C-20-6-12-22 0-11 12-22 20-6 0 8z" fill="${w}"/>`;
+const hatihati=(x,y)=>G(x,y,1,ulang(3,i=>G(i*17-17,(i%2)*8,.8,A('naiki',hati(),`--d:${i*.8}s`))));
+const zzz=(x,y,w='#fff')=>G(x,y,1,ulang(3,i=>A('naiki',`<path d="M-7-8H7L-7 8H7" fill="none" stroke="${GR}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M-7-8H7L-7 8H7" fill="none" stroke="${w}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`,`--d:${i*.85}s`)));
+const bintang=(r,w='#ffd93b',k='k')=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;d+=(i?'L':'M')+(Math.cos(a)*q).toFixed(1)+' '+(Math.sin(a)*q).toFixed(1)}return jalur(d+'z',w,k)};
+const kilau=(x,y,r=70)=>G(x,y,1,ulang(6,i=>{const a=i*1.05;return G((Math.cos(a)*r).toFixed(),(Math.sin(a)*r*.8).toFixed(),1,A('kerlip',bintang(8+i%3*3),`--d:${i*.4}s`))}));
+
+/* ---------- kendaraan ---------- */
+// Eko: a = lengan atas, b = lengan bawah, c = keruk; g = kelas gerak tiap sendi
+function eko(m,{a=-50,b=95,c=0,g=['','',''],l,badan='napas'}={}){
+  const keruk=`<path class="k" d="M-13-8H15Q20 20-2 26-18 22-13-8z" fill="#8d95b5"/><path class="g" d="M15-7l8 6M16 4l8 4M12 14l8 5"/>`;
+  const lengan=`<g transform="translate(40 -84)"><g class="sendi ${g[0]}" style="--a:${a}deg">${batang('M0 0H66',15,'#ff6a4d')}<g transform="translate(66 0)"><g class="sendi ${g[1]}" style="--a:${b}deg">${batang('M0 0H50',11,'#ffb52e')}<g transform="translate(54 0)"><g class="sendi ${g[2]}" style="--a:${c}deg">${keruk}</g></g></g>${bulat(0,0,7,'#fff','k')}</g></g></g>`;
+  return bayang(78)+lengan+A(badan,kotak(-52,-138,54,44,10,'#bff0ff')+`<path d="M-44-130h16l-14 28h-2z" fill="#fff" opacity=".7"/>`+
+    jalur('M-62-34V-86Q-62-108-40-108H36Q60-108 60-84V-34z','#e5352b')+jalur('M-60-46H58V-36H-60z','#a81d1a','')+jalur('M-62-34V-86Q-62-108-40-108H36Q60-108 60-84V-34z','none')+kilap('M-52-92Q-50-100-40-100H14')+bulat(-50,-58,5,'#fff3b0','k')+bulat(50,-58,5,'#fff3b0','k')+muka(m,{x:4,y:-80,s:1.05,l}))+
+    kotak(-70,-36,140,36,18,'#4a4f70')+ulang(4,i=>bulat(-48+i*32,-18,10,'#c9cfe6','k'))}
+// Tuti: penyok = baknya penyok, plester = sudah diplester
+function tuti(m,{penyok=0,plester=0,l,badan='napas',pasir=0}={}){
+  const roda=x=>`<g transform="translate(${x} -15)"><g class="putar" style="--t:5s">${bulat(0,0,17,GR)}${bulat(0,0,8,'#e8ebfa')}<path d="M-7 0H7M0-7V7" stroke="#8d95b5" stroke-width="2.500"/></g></g>`;
+  return bayang(80)+A(badan,(pasir?jalur('M-66-76Q-30-112 6-76z','#f2c879'):'')+
+    jalur(penyok?'M-62-32L-68-52L-58-60L-72-78H8V-32z':'M-62-32L-72-78H8V-32z','#ff9a3d')+`<path class="g" d="M-44-68V-42M-26-68V-42M-8-68V-42" stroke-width="3"/>`+
+    (penyok?'<path class="g" d="M-62-60l9 5-7 6" style="stroke-width:2.500"/>':'')+(plester?G(-54,-56,1,'<g transform="rotate(-28)">'+kotak(-15,-6,30,12,6,'#ffe0c2')+kotak(-5,-6,10,12,1,'#fff')+'</g>'):'')+
+    jalur('M10-26V-86Q10-98 22-98H48Q62-98 66-82L72-48V-26z','#ffd23f')+jalur('M14-34H72V-24H14z','#e0a400','')+kilap('M18-84Q20-91 28-91H44')+bulat(66,-40,5,'#fff7d0','k')+muka(m,{x:39,y:-70,s:.86,l,j:13})+kotak(-66,-34,138,9,4,'#6b7094'))+roda(-40)+roda(46)}
+// kendaraan tampak depan untuk garasi
+function depan(w,h,f,m,atas=''){return bayang(w*.56)+kotak(-w/2+3,-16,16,18,5,GR)+kotak(w/2-19,-16,16,18,5,GR)+A('napas',atas+
+  kotak(-w/2,-h,w,h-8,16,f)+kilap(`M${-w/2+9} ${-h+13}v${h*.4}`,4,.4)+kotak(-w/2+8,-h+9,w-16,34,10,'#bff0ff')+muka(m,{y:-h+27,s:.82,j:14,my:6})+bulat(-w/2+13,-22,6,'#fff3b0','k')+bulat(w/2-13,-22,6,'#fff3b0','k'))}
+function heli(m,{t='.16s',l,topi=0,g=''}={}){
+  const kl='#ff9a3d';
+  return`<g style="--kl:${kl}">`+jalur('M-30-14L-94-30V-14L-30 18z','#ffb866')+G(-94,-24,1,A('putar',kotak(-4,-19,8,38,4,'#e8ebfa'),'--t:.5s'))+
+    `<path class="g" d="M-26 34v14M22 34v14M-46 50H44" style="stroke-width:5"/>`+`<path class="g" d="M0-36V-54" style="stroke-width:6"/>`+G(0,-56,1,A('baling',kotak(-84,-5,168,9,4.5,'#e8ebfa'),`--t:${t}`))+bulat(0,-56,7,'#e5352b','k')+
+    A(g||'napas',`<ellipse class="k" rx="56" ry="40" fill="${kl}"/>`+jalur('M-46 23Q0 44 46 23Q30 40 0 40T-46 23z','#e06c1c','')+kilap('M-42-16Q-30-32-8-34')+`<ellipse cx="14" cy="-7" rx="37" ry="23" fill="#ffe3bd"/>`+
+    G(-36,2,.62,bintang(17,'#e5352b'))+(topi?jalur('M-26-34Q-10-72 28-70Q52-64 50-46Q34-54 30-32Q4-44-26-34z','#4d7cff')+bulat(50,-44,9,'#fff','k')+jalur('M-32-32Q0-48 36-29L33-20Q0-38-29-22z','#fff'):'')+muka(m,{x:14,y:-9,s:.98,l,pipi:'#ff8a5c'}))+'</g>'}
+
+/* ---------- hewan ---------- */
+const HW={kelinci:['#fff','#ffc4d3'],kucing:['#ffb04d','#fff1d6'],beruang:['#b9773a','#f0cf9e'],gajah:['#8fb8ea','#ffc4d3']};
+const BELALAI={turun:'M0 6C1 34 8 48 30 44',naik:'M0 6C6 42 46 44 52-6',sapu:'M0 6C2 40 22 54 44 30'};
+// L, R = letak ujung tangan
+function hewan(j,m,{L=[-36,-30],R=[36,-30],baju='#4d9bff',l,basah=0,bel='turun',ibu=0,badan='napas',depan:dp='',diam='',jalan=0}={}){
+  const[f,d]=HW[j],gj=j==='gajah',tgn=(k,[x,y])=>batang(`M${k*21}-50Q${k*21+(x-k*21)*.65}-${Math.max(8,38-Math.max(0,-y-60)*.2)} ${x} ${y}`,gj?15:12,f);
+  const riang=/gembira|tawa/.test(m),lengan=(k,p)=>G(k*21,-50,1,A(diam.includes(k<0?'L':'R')?'':'tangan',G(-k*21,50,1,tgn(k,p)),`--r:${k*(riang?11:4)}deg;animation-duration:${riang?.9:2.6}s`)),kaki=k=>G(k*14,-6,1,A(jalan?'langkah':'',`<ellipse class="k" rx="15" ry="9" fill="${f}"/>`,k>0?'animation-delay:-.35s':''));
+  const kuping={
+    kelinci:[-1,1].map(k=>G(k*15,-116,1,A('telinga',`<ellipse class="k" cx="${k*3}" cy="-24" rx="11" ry="33" fill="${f}" transform="rotate(${k*8})"/><ellipse cx="${k*3}" cy="-22" rx="5" ry="22" fill="${d}" transform="rotate(${k*8})"/>`,`--r:${k*(basah?34:12)}deg`))).join(''),
+    kucing:[-1,1].map(k=>G(k*24,-114,1,A('telinga',jalur(`M${-15*k} 0L${8*k}-27L${14*k} 10z`,f)+jalur(`M${-6*k}-3L${6*k}-17L${8*k} 4z`,'#ffc4a0',''),`--r:${k*9}deg`))).join(''),
+    beruang:[-1,1].map(k=>bulat(k*28,-120,13,f,'k')+bulat(k*28,-120,6,d)).join(''),
+    gajah:[-1,1].map(k=>G(k*30,-98,1,A('telinga',`<path class="k" d="M0-14C${k*20}-40 ${k*52}-26 ${k*46} 6 ${k*42} 32 ${k*14} 34 0 14z" fill="${f}"/><path d="M${k*8}-8C${k*20}-24 ${k*38}-16 ${k*35} 4 ${k*32} 20 ${k*16} 22 ${k*8} 10z" fill="${d}"/>`,`--r:${k*13}deg`))).join('')}[j];
+  const ciri={kucing:`<path class="g" d="M-7-122l3 9M0-124v10M7-122l-3 9" style="stroke:#d9791c"/>`,gajah:'',kelinci:'',beruang:''}[j];
+  const moncong=gj?'':(j==='kelinci'?'':`<ellipse cx="0" cy="-78" rx="17" ry="12" fill="${d}"/>`)+`<path class="k" d="M-5-86H5L0-80z" fill="${j==='kelinci'?'#ff8fa3':GR}" style="stroke-width:2"/>`;
+  const ekor=j==='kucing'?G(24,-14,1,A('ayun',batang('M0 0Q34 4 30-32',9,f))):'';
+  return bayang(40)+A(badan,ekor+kaki(-1)+kaki(1)+
+    jalur('M-27-10Q-32-62 0-62T27-10Q0 2-27-10z',f)+jalur('M-29-26Q-28-62 0-62T29-26Q0-14-29-26z',baju)+(ibu?jalur('M-15-50H15L19-20Q0-14-19-20z','#fff'):'')+
+    G(0,-64,1,A('kepala',G(0,64,1,kuping+`<ellipse class="k" cx="0" cy="-94" rx="${gj?41:38}" ry="${gj?36:33}" fill="${f}"/>`+kilap(`M-24-${gj?116:113}Q-14-${gj?125:122} 2-${gj?125:122}`,5,j==='kelinci'?0:.32)+ciri+moncong+
+    muka(m,{y:-101,l,j:gj?18:15,mx:gj?-15:0,my:gj?4:3,lentik:ibu,pipi:gj?'#ff9fc0':'#ff9a8f'})+(gj?G(0,-92,1,A('ayun',batang(BELALAI[bel],16,f))):'')+
+    (ibu?G(34,-124,1,ulang(5,i=>`<circle class="k" cx="${(Math.cos(i*1.257)*8).toFixed(1)}" cy="${(Math.sin(i*1.257)*8).toFixed(1)}" r="6" fill="#ff6fa0"/>`)+bulat(0,0,5,'#ffd93b')):'')),`--r:${riang?5:/sedih|takut/.test(m)?-3:3}deg;animation-duration:${riang?1.8:4.2}s`))+
+    dp+lengan(-1,L)+lengan(1,R))+(basah?G(-30,-108,1,A('tetes','<path d="M0-7Q8 5 0 9T0-7z" fill="#7fd6ff" stroke="#2c2f4a" stroke-width="2"/>'))+G(32,-84,1,A('tetes','<path d="M0-7Q8 5 0 9T0-7z" fill="#7fd6ff" stroke="#2c2f4a" stroke-width="2"/>','--d:.7s')):'')}
+function penyu(m,l){return bayang(74)+ulang(2,i=>kotak(-44+i*62,-20,24,20,9,'#a8d86a'))+A('napas',jalur('M-58-16L-76-8L-56-28z','#a8d86a')+jalur('M48-24Q62-30 64-44L88-34Q82-8 48-12z','#a8d86a')+
+  jalur('M-62-16Q-60-86 0-88T62-16z','#2f9a63')+`<path d="M-20-80L-32-50-12-24H14L32-50 18-80M-32-50H-54M32-50H54M-12-24l-6 8M14-24l6 8" fill="none" stroke="#1f7348" stroke-width="4" stroke-linejoin="round"/>`+kotak(-66,-22,132,12,6,'#f0d68a')+
+  `<circle class="k" cx="78" cy="-58" r="30" fill="#a8d86a"/>`+jalur('M58-44Q60-18 78-14T98-44Q90-34 78-36T58-44z','#fff')+muka(m,{x:78,y:-64,s:.8,l,j:13})+`<path d="M58-82q6-7 14-2M98-82q-6-7-14-2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`)}
+
+/* ---------- benda ---------- */
+function istana(cara){ // cara: undefined jadi, 'naik' muncul bertahap, 'roboh'
+  const p='#f5cf86',q='#e0ab57',mr=(x,w,h)=>kotak(x,-h,w,h,3,p)+ulang(3,i=>kotak(x+i*(w-9)/2-1,-h-9,11,12,2,p))+`<path d="M${x+w-9}-${h-3}v${h-6}" stroke="${q}" stroke-width="7"/>`;
+  const bag=[mr(-66,132,44)+jalur('M-13 0V-20Q0-34 13-20V0z','#a8702c'),G(-62,0,1,mr(0,38,84))+G(24,0,1,mr(0,38,84)),
+    mr(-21,42,122)+kotak(-7,-104,14,18,7,'#a8702c')+`<path class="g" d="M0-130V-168"/>`+G(0,-166,1,A('kibar',jalur('M0 0L32 10 0 21z','#e5352b')))];
+  const w=cara==='naik'?i=>['muncul',`--d:${.5+i*1.35}s`]:cara==='roboh'?i=>['roboh',`--d:${1+(2-i)*.12}s;--r:${[4,-24,58][i]}deg;--x:${[0,-20,60][i]}px`]:()=>['',''];
+  return bayang(80)+[2,1,0].map(i=>A(...[w(i)[0],bag[i],w(i)[1]])).join('')}
+const gundukan=()=>jalur('M-82 2Q-60-38-26-30Q0-54 28-28Q58-40 84 2z','#f5cf86')+`<path d="M-40-14q14 6 28 0M10-10q14 6 30 0" stroke="#e0ab57" stroke-width="5" fill="none" stroke-linecap="round"/><path class="g" d="M20-30L46-56"/>`+jalur('M46-56l22 18-28 2z','#e5352b');
+const payung=(s=1,buka='',cip=0)=>`<path class="g" d="M0 8V-96M0 8q0 13-10 13t-10-10" style="stroke-width:7;stroke:#7a4a35"/>`+G(0,-90,1,`<g transform="scale(${s})">`+A(buka,
+  jalur('M-82 2C-80-46-44-68 0-68S80-46 82 2Q68-10 54 2 41-10 27 2 14-10 0 2-14-10-27 2-41-10-54 2-68-10-82 2z','#e5352b')+jalur('M-27 2C-26-40-14-62 0-68 14-62 26-40 27 2Q14-10 0 2-14-10-27 2z','#ff7a6b')+`<path d="M-62-24Q-52-44-34-52" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>`+bulat(0,-70,5,'#ffd93b','k'))+(cip?ulang(6,i=>G([-62,-38,-12,14,40,64][i],[-34,-54,-66,-66,-52,-32][i],1,A('ciprat','<path d="M-7-3q-2-6-6-8M0-5v-9M7-3q2-6 6-8" fill="none" stroke="#e6f7ff" stroke-width="2.600" stroke-linecap="round"/>',`--d:${i*.23%1}s`))):'')+'</g>');
+const bunga=(w,n=6)=>ulang(n,i=>`<ellipse class="k" cx="0" cy="-13" rx="8" ry="11" fill="${w}" transform="rotate(${i*360/n})"/>`)+bulat(0,0,8,'#ffd93b','k');
+const tanaman=()=>`<path d="M0 0Q-4-26 0-50M0-6Q-18-22-24-38M0-6Q18-20 26-34" fill="none" stroke="#2f8a3f" stroke-width="6" stroke-linecap="round"/>`+jalur('M-2-22Q-24-34-26-14-10-8-2-22z','#53b84e')+G(0,-58,1,A('ayun',bunga('#ff6fa0')))+G(-26,-44,.7,bunga('#ffb52e'))+G(29,-40,.7,bunga('#b98bff'));
+const pot=(w='#e8743b')=>jalur('M-26-38H26L18 0H-18z',w)+kotak(-31,-48,62,13,5,w)+`<path d="M-14-24q14 9 28 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const pecahan=(d=0,diam=0)=>[['M-14 0L-20-24-2-20 4 0z',-34,20],['M-10 0L-6-22 16-16 10 0z',0,0],['M-12 0L4-18 14 0z',32,-20]].map(([p,x,r],i)=>G(x,0,1,A(diam?'':'pecah',jalur(p,'#e8743b'),`--d:${d}s;--x:${-x}px;--y:-40px`))).join('')+
+  A(diam?'':'nongol',jalur('M-30 2Q0-20 34 2z','#6b4226')+`<g transform="translate(6 -6) rotate(68) scale(.86)">${tanaman()}</g>`,`--d:${d}s`);
+const bola=()=>bulat(0,-20,20,'#e5352b','k')+`<path d="M-19-24Q0-10 19-24" stroke="#fff" stroke-width="5" fill="none"/><path d="M-11-33q5-5 10-4" stroke="#ffb0a8" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const batu=()=>jalur('M-46 0Q-58-26-34-46T20-54Q50-46 48-18T34 0z','#9aa0bb')+`<path d="M-30-30q10-14 26-14M8-14l12-8M-16-10l10-4" stroke="#6b7094" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+
+/* ---------- latar ---------- */
+const langit=(...w)=>{const[g,u]=tegak(-60,330,...w);return g+`<rect x="-900" y="-900" width="2200" height="2200" fill="${u}"/>`};
+const awan=(x,y,s,w='#fff',o=1,d=0)=>{const id=warna(w);return G(x,y,s,A('geser',`<g opacity="${o}"><path d="M-86 30C-112 30-114-4-86-6-86-32-52-40-40-22-32-54 14-58 28-30 46-48 80-36 76-10 104-10 108 30 80 30z" fill="${id}"/><path d="M-40-22C-32-54 14-58 28-30 8-42-16-38-22-12-26-20-32-22-40-22zM28-30C46-48 80-36 76-10 66-26 44-30 34-14z" fill="#fff" opacity=".45"/></g>`,`animation-delay:-${d}s`))};
+const surya=(x,y,r=34,w='#fff0a8')=>G(x,y,1,`<circle r="${r*4}" fill="${sinar(w)}"/>`+A('putar',ulang(9,i=>`<path d="M-7 ${-r*1.1}L-${r*.75} ${-r*7}H${r*.75}L7 ${-r*1.1}z" fill="#fff6cf" opacity=".13" transform="rotate(${i*40})"/>`),'--t:70s')+A('denyut',`<circle r="${r*1.35}" fill="${w}" opacity=".35"/>`,'animation-duration:5s')+`<circle r="${r}" fill="${warna(w)}"/>`);
+const daun=(w,k)=>`<g fill="${warna(w)}">${[[-34,-92,30],[30,-90,31],[-20,-122,31],[18,-126,32],[0,-88,36]].map(([x,y,r])=>`<circle cx="${x*k}" cy="${-104+(y+104)*k}" r="${r*k}"/>`).join('')}</g>`;
+const pohon=(x,y,s,a='#4f9a45',b='#79bd58')=>G(x,y,s,`<ellipse cx="6" cy="2" rx="52" ry="8" fill="url(#bayang)"/>`+A('ayun',`<path d="M-15 5Q-7-4-7-30L-5-78H8L9-28Q9-4 18 5z" fill="${warna('#8a5a3c')}"/><path d="M2-60Q14-70 24-84" stroke="#7a4a35" stroke-width="6" stroke-linecap="round"/>`+
+  G(0,-60,1,A('ayun',G(0,60,1,daun(aduk(a,'#2a2a6a',.28),1.12)+daun(a,1)+G(-8,-8,1,`<g fill="${b}" opacity=".85"><circle cx="-22" cy="-120" r="17"/><circle cx="12" cy="-134" r="18"/><circle cx="-34" cy="-94" r="12"/><circle cx="26" cy="-104" r="11"/></g>`)+`<path d="M-40-84q5-5 10 0M20-84q5-5 10 0M-6-102q5-5 10 0M-24-128q5-5 10 0M22-122q5-5 10 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3.500" stroke-linecap="round"/>`),'animation-duration:3.1s')),'animation-duration:5.200s;'));
+const bukit=(y,t,f,g=0)=>{const p=`M-900 ${y}${ulang(11,i=>{const a=y-t*(1+(i+g)%3*.4);return`C${-860+i*200} ${a} ${-740+i*200} ${a} ${-700+i*200} ${y}`})}`,[d,u]=tegak(y-t,y+90,aduk(f,'#fff6d8',.26),f,aduk(f,'#24407a',.18));return d+`<path d="${p}V1300H-900z" fill="${u}"/>`};
+const gelombang=(y,h,f,t,p=60)=>A('alir',`<path d="M-900 ${y}${ulang(20,i=>`q${p/2} ${-h} ${p} 0t${p} 0`)}V1300H-900z" fill="${f}"/>`,`--t:${t}s`);
+const rumputan=(y,w)=>A('rumput',ulang(12,i=>{const x=-34+i*43+(i%2)*13,v=y+(i*41%76);return G(x,v,1,A('ayun',`<path d="M-8 2Q-9-8-15-14-5-11-4 1-3-13 2-20 5-10 4 1 8-10 15-13 9-5 9 2z" fill="${w}"/>`,`animation-delay:-${i*.6}s;animation-duration:2.800s`)+(i%4===1?`<g transform="translate(22 -6)">${ulang(5,k=>`<circle cx="${(Math.cos(k*1.257)*4.4).toFixed(1)}" cy="${(Math.sin(k*1.257)*4.4).toFixed(1)}" r="3.200" fill="#fff" opacity=".9"/>`)}<circle r="2.800" fill="#ffd34d"/></g>`:''))}));
+const tanah=(y,f)=>{const[d,u]=tegak(y-8,y+150,aduk(f,'#fff3b0',.3),f,aduk(f,'#1f3a5c',.3));return d+`<path d="M-900 ${y}Q200 ${y-20} 1300 ${y+2}V1300H-900z" fill="${u}"/>`};
+/* ilalang besar di depan kamera, membingkai gambar */
+const bingkai=(w,s=1)=>A('dekat',[[-24,476,1],[424,478,-1]].map(([x,y,k],n)=>G(x,y,s,`<g transform="scale(${k} 1)">`+ulang(6,i=>`<g transform="translate(${i*13-6} 0) rotate(${-16+i*10})"><g class="ayun" style="animation-delay:-${i*.5+n}s"><path d="M-8 0Q-7 ${-58-i*37%40} ${6+i*3} ${-100+i*41%44} 12 -46 9 0z" fill="${warna(i%2?w:aduk(w,'#fff3b0',.13))}"/></g></g>`)+'</g>')).join(''));
+const camar=(y,s,d)=>G(0,y,s,A('terbang',A('kepak',`<path d="M-24-9Q-12-19 0 0 12-19 24-9 10-12 0 7-10-12-24-9z" fill="#fff" stroke="#6a7da8" stroke-width="2.500" stroke-linejoin="round"/>`),`--d:-${d}s`));
+function pantai(w='siang'){
+  const[l,laut,pasir]={siang:[['#2a9df0','#8fd8fb','#f1fbff'],['#5fd0ec','#1f86cf','#1767b0'],'#ffdf9e'],mendung:[['#5f7699','#a3b3c8','#dfe4ea'],['#8aa9bd','#4d7391','#3a5a78'],'#dcc89a'],senja:[['#5b3fa6','#f0688a','#ffc98a'],['#ffb08a','#b9548a','#6d3f8f'],'#ffcb93']}[w],[g1,u1]=tegak(206,330,...laut),[g2,u2]=tegak(296,470,aduk(pasir,'#fff6dc',.4),pasir,aduk(pasir,'#a8562f',.32)),wa=w==='mendung'?'#8d9db5':w==='senja'?'#ffb5ae':'#ffffff',bh=aduk(laut[1],'#ffffff',.32);
+  return langit(...l)+lapisan2(-9,(w==='senja'?surya(200,200,46,'#fff3b8'):w==='siang'?surya(312,70):'')+awan(86,96,.8,wa,.96,3)+awan(330,140,.58,wa,.9,11)+awan(210,40,.45,wa,.7,17))+g1+g2+
+    `<rect x="-900" y="206" width="2200" height="900" fill="${u1}"/>`+(w==='senja'?'<path d="M158 207h84l56 88H102z" fill="#ffe9a8" opacity=".4"/>':'')+
+    ulang(16,i=>A('kerlip',`<path d="M${(w==='senja'?120:-20)+(i*67)%(w==='senja'?160:440)} ${214+i*29%62}h${10+i%3*8}" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity="${w==='mendung'?.35:.85}"/>`,`--d:${i*.31%2.6}s`))+
+    `<g opacity=".55">${gelombang(236,5,bh,11)}${gelombang(241,5,laut[1],11)}</g><g opacity=".7">${gelombang(262,6,bh,8)}${gelombang(269,6,laut[1],8)}</g>`+
+    A('ombak',`<g opacity=".5">${gelombang(292,8,'#fff',9)}</g>`+gelombang(299,8,'#fff',7)+gelombang(306,8,aduk(pasir,'#8a5a3c',.22),7))+`<path d="M-900 318Q200 298 1300 318V1300H-900z" fill="${u2}"/>`+
+    ulang(22,i=>`<ellipse cx="${-20+i*21}" cy="${330+(i*47%112)}" rx="${3+i%3}" ry="1.800" fill="${aduk(pasir,'#9a5a30',.35)}" opacity=".55"/>`)+G(30,426,.8,jalur('M-16 0Q-18-22 0-24T16 0z','#ff9fb6')+'<path d="M-7-2L-3-20M7-2L3-20M0-2V-22" stroke="#d9668a" stroke-width="2" fill="none"/>')+G(366,420,.5,bintang(26,'#ff8a5c'))+
+    (w==='mendung'?'':camar(66,.8,3)+camar(116,.55,11))}
+const kelapa=(x,y,s)=>G(x,y,s,A('ayun',`<path d="M-9 4Q6-70-6-140L8-142Q22-70 11 4z" fill="#b9773a" class="k"/>`+[[-62,-128],[-50,-166],[-20,-190],[28,-188],[56,-164],[64,-124]].map(([a,b])=>`<path class="k" d="M2-142Q${a*.4} ${b-16} ${a} ${b}Q${a*.4} ${b+14} 2-142z" fill="${warna(b<-150?'#57c46a':'#349653')}"/>`).join('')+bulat(-7,-136,8,'#8a5427','k')+bulat(10,-134,8,'#8a5427','k')));
+function hutan(w='hujan'){
+  const h=w!=='cerah',l=h?['#4f6d97','#8ea9c4','#d3e0e4']:['#3fb0f0','#a9e2f8','#fff4cc'],wa=h?'#7d92b2':'#ffffff',pa=h?'#3c7f63':'#4fa548',pb=h?'#63a884':'#8fd464';
+  return langit(...l)+lapisan2(-10,(h?'':surya(322,80))+awan(80,86,1,wa,1,2)+awan(300,62,1.1,wa,.95,9)+(h?awan(190,24,1.4,'#94a8c4',1,15):''))+
+    lapisan2(-6,bukit(262,36,h?'#7ba598':'#a4dc8c'))+lapisan2(-3,bukit(298,28,h?'#5b9077':'#7ccb68',1)+pohon(-20,316,.6,pa,pb)+pohon(116,308,.42,pa,pb)+pohon(262,306,.46,pa,pb))+
+    (h?A('geser','<ellipse cx="120" cy="300" rx="240" ry="26" fill="url(#cffffff)" opacity=".5"/><ellipse cx="380" cy="288" rx="200" ry="22" fill="url(#cffffff)" opacity=".4"/>'):'')+
+    pohon(18,326,.9,pa,pb)+pohon(392,322,.78,pa,pb)+tanah(318,h?'#4f9560':'#6cc257')+rumputan(336,h?'#35734a':'#46a044')+(h?`<ellipse cx="60" cy="420" rx="52" ry="9" fill="#a9cbdc" opacity=".55"/><ellipse cx="330" cy="428" rx="62" ry="9" fill="#a9cbdc" opacity=".5"/>`:'')+
+    G(38,410,.8,A('ayun',jalur('M-8 0Q-5-10-7-18H7Q5-10 8 0z','#fff3da')+jalur('M-23-16Q-20-42 0-42T23-16Q0-10-23-16z','#ff5f52')+bulat(-9,-28,4,'#fff')+bulat(8,-27,3.500,'#fff')+bulat(0,-36,2.600,'#fff')))}
+const hujan=n=>A('',ulang(2,k=>A('hujan',`<path d="${ulang(n,i=>{const x=-160+(i*83+k*37)%760,y=-480+(i*149+k*71)%240;return ulang(5,j=>`M${x+(-40*j)} ${y+240*j}l-4 24`)})}" stroke="#e6f5ff" stroke-width="${3-k*.8}" stroke-linecap="round" opacity="${.75-k*.25}"/>`,`--t:${.75+k*.3}s`)))+
+  ulang(6,i=>G(30+i*68,404+(i*17%26),1,A('riak','<ellipse rx="20" ry="6" fill="none" stroke="#dff1ff" stroke-width="3"/>',`--d:${i*.22}s`)));
+function halaman(){
+  return langit('#4bb6f3','#b9e8fb','#fff5d6')+lapisan2(-9,surya(60,74,30)+awan(214,70,.8,'#ffffff',1,4)+awan(350,112,.6,'#ffffff',.9,13))+lapisan2(-5,bukit(270,28,'#b4e08c')+pohon(150,284,.4,'#6ab654','#9fdc78')+pohon(186,282,.32,'#6ab654','#9fdc78'))+
+    G(300,316,1,kotak(-74,-128,170,132,4,'#fff0d2')+jalur('M-94-122L10-196L118-122z','#e5674b')+ulang(4,i=>`<path d="M${-70+i*17} ${-130-i*15}H${90-i*17}" stroke="#b9442e" stroke-width="3.500" stroke-linecap="round" opacity=".55"/>`)+kotak(-52,-86,44,88,6,'#3f9b8c')+bulat(-16,-42,4,'#ffd93b','k')+kotak(-46,-78,32,24,4,'#bff0ff')+kotak(18,-92,54,44,5,'#bff0ff')+'<path d="M45-92v44M18-70h54" stroke="#fff" stroke-width="4"/>'+kilap('M25-76l9-10',4,.8)+kotak(12,-50,66,10,4,'#e8a25a')+ulang(5,i=>bulat(20+i*12,-54,5,['#ff6fa0','#ffd34d','#ff8a5c'][i%3])))+
+    pohon(-8,326,.98)+ulang(6,i=>kotak(-60+i*34,274,20,48,8,'#ffffff'))+kotak(-80,290,220,9,4,'#ffffff')+tanah(314,'#7ccb5c')+rumputan(334,'#4fa844')+ulang(2,i=>G(90+i*190,190+i*50,1,A('kunang',A('kepak2',`<path d="M0 0C-16-16-18 6 0 3 18 6 16-16 0 0z" fill="${['#ff9ad0','#ffc93b'][i]}"/><path d="M0-6V6" stroke="#5a3a5a" stroke-width="2.500" stroke-linecap="round"/>`),`--d:-${i*3}s`)))}
+const bintangkecil=(n,w='#fff')=>ulang(n,i=>G(-120+(i*97)%640,-150+(i*61)%360,1,A('kerlip',bulat(0,0,1.6+i%3,w),`--d:${(i*.37)%2.6}s`)));
+const bulan=(x,y,r,m)=>G(x,y,1,`<circle r="${r*3}" fill="${sinar('#fff0b0')}" opacity=".6"/>`+A('denyut',`<circle r="${r*1.22}" fill="#fff4be" opacity=".22"/>`,'animation-duration:5s')+`<circle r="${r}" fill="${warna('#fff0b0')}"/>`+[[-.55,-.45,.15],[.5,.55,.18],[.1,-.68,.1],[-.5,.5,.09],[.66,-.2,.08]].map(([p,q,v])=>`<circle cx="${p*r}" cy="${q*r}" r="${v*r}" fill="#e2c878" opacity=".6"/>`).join('')+(m?muka(m,{s:r/40,l:[-3,3]}):''));
+const kunang=n=>ulang(n,i=>G((i*83)%380,215+(i*47)%150,1,A('kunang',A('kerlip',`<circle r="17" fill="${sinar('#eaff8a')}"/>`+bulat(0,0,3,'#fbffc8'),`--d:${i*.5}s`),`--d:-${i*1.1}s`)));
+function malam(rendah=0){return langit('#080b2c','#23246c','#7a5cb0')+`<ellipse cx="150" cy="110" rx="330" ry="70" fill="${sinar('#8f7ae8')}" opacity=".4" transform="rotate(-24 150 110)"/>`+bintangkecil(46)+A('lesat','<path d="M0 0L64-26" stroke="#fff" stroke-width="3" stroke-linecap="round"/>')+(rendah?'':lapisan2(-9,awan(90,156,.8,'#55529f',.75,4)+awan(330,196,.7,'#55529f',.75,12)))+lapisan2(-5,bukit(284,32,'#38458a'))+
+  lapisan2(-2,ulang(5,i=>{const x=-16+i*98,h=30+i*13%22;return`<rect x="${x}" y="${300-h}" width="42" height="${h+24}" fill="${warna('#262c62')}"/>`+jalur(`M${x-7} ${301-h}l28-22 28 22z`,'#1a1f4c','')+`<circle cx="${x+20}" cy="${317-h}" r="26" fill="${sinar('#ffcf6a')}" opacity=".5"/><rect x="${x+14}" y="${310-h}" width="13" height="14" rx="3" fill="#ffe08a"/>`}))+tanah(314,'#2c5f74')+rumputan(336,'#1f4a60')}
+function garasi(tidur){ // tiga garasi dengan kendaraan di dalamnya
+  return ulang(3,i=>{const x=72+i*128;return (tidur?'':`<circle cx="${x}" cy="350" r="96" fill="${sinar('#ffd97a')}" opacity=".5"/>`)+kotak(x-62,268,124,132,6,['#d9574a','#4d8fd6','#e0a23a'][i])+jalur(`M${x-70} 270L${x} 232L${x+70} 270z`,'#39406e')+`<path class="k" d="M${x-49} 400V312Q${x-49} 288 ${x-26} 288H${x+26}Q${x+49} 288 ${x+49} 312V400z" fill="${tidur?'#2a2450':'#6b4f3a'}"/>`+(tidur?'':`<path d="M${x-46} 400V314Q${x-46} 291 ${x-24} 291H${x+24}Q${x+46} 291 ${x+46} 314V400z" fill="#ffdf94"/>`)})+
+    `<rect x="-900" y="399" width="2200" height="700" fill="#474c70"/><path d="M-120 428H520" stroke="#fff" stroke-width="5" stroke-dasharray="28 26" opacity=".7"/>`+
+    [['#2fc07a',76,94,'',0],['#e5352b',78,72,kotak(-13,-82,12,13,4,'#4d9bff')+kotak(1,-82,12,13,4,'#ff8a80'),1],['#ffc91f',78,84,'',2]].map(([f,w,h,a,i])=>G(72+i*128,402,1,T(depan(w,h,f,tidur?'tidur':['kantuk','uap','senyum'][i],a)))+(tidur?zzz(98+i*128,306):'')).join('')}
+const jerami=()=>bayang(110)+jalur('M-112 2Q-104-50-60-58T0-84Q44-88 66-56T112 2z','#f0c04a')+`<path d="M-80-14l24-14M-50-40l24-8M-14-20l28 8M14-60l22 10M44-28l24 12M-24-64l18-8M-90-2l30 0M64-6l28-2" stroke="#c98f20" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+
+/* =====================================================================
+   2. ISI DONGENG. Satu baris = satu halaman.
+      t = teks yang dibaca Ayah (baris baru = paragraf, *kata* = bunyi seru)
+      s = gambar, a = suara suasana, e = bunyi kejadian [detik, nama]
+   ===================================================================== */
+const ledak=(x,y,d)=>G(x,y,1,A('hilang',A('muncul',`<path class="k" d="M0-40L10-16 34-26 22-4 44 10 18 14 20 38 0 22-20 38-18 14-44 10-22-4-34-26-10-16z" fill="#ffd93b"/>`,`--d:${d}s`),`--d:${d+.9}s`));
+const daunan=()=>ulang(11,i=>G(-60,90+i*31%290,1,A('daun',`<path d="M-9 0Q0-10 10 0 0 9-9 0z" fill="${['#8fd464','#ffc04d','#5fae5a','#ff9a4d'][i%4]}"/>`,`--d:-${(i*.47).toFixed(2)}s`)));
+const angin=()=>daunan()+ulang(5,i=>`<path class="hembus" d="M-60 ${110+i*58}q90-34 180 0t170-10q60-20 50 12t-44 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8" style="--d:-${i*.4}s"/>`);
+const DONGENG=[
+{judul:'Eko dan Istana Pasir',inti:'Tidak memukul',warna:'#ffb52e',depan:'#c98d45',dasar:'#0f4a6b',seru:'#ffd95e',
+ sampul:()=>pantai()+G(150,318,1.12,T(eko('gembira',{a:-68,b:70}))),
+ hal:[
+ {t:`Di tepi pantai, tinggallah ekskavator kecil berwarna merah. Namanya Eko.\nTangan Eko panjang dan kuat.\n*Ngeeeng… ngeeeng!*`,
+  s:()=>pantai()+kelapa(48,318,.9)+G(196,398,1.3,T(eko('gembira',{a:-58,b:80,g:['gali','','']}))),a:{ombak:1,camar:.6}},
+ {t:`Eko membuat istana pasir.\nSatu keruk… dua keruk… tiga keruk!\n“Istanaku tinggi sekali!” kata Eko.`,
+  s:()=>pantai()+G(300,388,1.02,istana('naik'))+G(100,400,.98,T(eko('tawa',{a:4,b:66,g:['gali','',''],l:[3,0]}))),a:{ombak:1,camar:.4},e:[[.5,'keruk'],[1.85,'keruk'],[3.2,'keruk'],[3.9,'tring']]},
+ {t:`Lalu datang Tuti, truk kecil berwarna kuning. Rodanya terpeleset, dan…\n*BRUK!*\nIstana pasir Eko roboh. “Aduh! Maaf, Eko, aku tidak sengaja,” kata Tuti.`,
+  s:()=>pantai()+G(205,388,.92,A('nongol',gundukan(),'--d:1.700s')+istana('roboh'))+debu(205,378,1.35,'#ffe9bd',13,104)+debu(205,350,1.5,'#f5cf86',9,80)+G(78,402,.86,T(eko('kaget',{a:-80,b:60,l:[3,0]})))+G(324,404,.92,A('ka',`<g transform="scale(-1 1)">${T(tuti('takut',{l:[3,1]}))}</g>`)),a:{ombak:1},g:1.25,e:[[1.05,'roboh']]},
+ {t:`Eko marah sekali! Wajahnya panas. Tangannya terangkat tinggi, lalu…\n*PLAK!*\nEko memukul Tuti.`,
+  s:()=>pantai('senja')+G(104,402,1.04,T(eko('marah',{a:-24,b:64,g:['pukul','',''],badan:'gigil',l:[3,0]})+G(-20,-150,1,naikAsap())))+G(306,404,.98,A('dipukul',A('nongol',T(tuti('nangis',{penyok:1})),'--d:1.24s;animation-duration:.02s')+A('hilang',tuti('takut',{l:[-3,-2]}),'--d:1.24s;animation-duration:.02s')))+ledak(246,322,1.22)+debu(246,392,1.24,'#fff3d6',7,40),a:{ombak:.7,angin:.6},g:1.22,e:[[1.22,'plak']]},
+ {t:`Tuti menangis. Baknya penyok, dan rasanya sakit.\nTuti pergi pelan-pelan. Sekarang Eko sendirian.\nAnehnya, dada Eko ikut terasa sakit.`,
+  s:()=>pantai('mendung')+G(334,346,.55,A('pergi',T(tuti('nangis',{penyok:1}))))+G(66,392,.62,gundukan())+G(160,404,1.12,T(eko('sedih',{a:14,b:62,l:[2,4]}))),a:{ombak:.8,angin:.8}},
+ {t:`Kakek Penyu datang. “Eko, marah itu boleh. Memukul tidak boleh.”\n“Kalau marah, tarik napas dulu.”\n*Huuup… haaah…*\n“Lalu bilang: aku marah.”`,
+  s:()=>pantai()+G(200,150,1,A('tarik',bulat(0,0,62,'#fff')+bulat(0,0,50,'#bfe9fb')+muka('lega',{y:-6,s:1.1}),''))+G(92,404,.92,T(eko('lega',{a:-30,b:100})))+G(306,406,.95,`<g transform="scale(-1 1)">${T(penyu('senyum',[3,0]))}</g>`),a:{ombak:1.2}},
+ {t:`Eko mendekati Tuti. Tangannya turun pelan, lalu mengelus bak Tuti dengan lembut.\n“Maaf ya, Tuti. Aku tidak akan memukul lagi.”\n“Aku maafkan, Eko,” kata Tuti.`,
+  s:()=>pantai()+kelapa(26,316,.8)+G(100,402,1,T(eko('senyum',{a:-34,b:78,g:['','elus',''],l:[3,0]})))+G(304,404,1,T(tuti('lega',{plester:1})))+hatihati(246,268),a:{ombak:1,lonceng:.6}},
+ {t:`Mereka membangun istana baru bersama-sama. Lebih tinggi, dan lebih indah!\nTangan Eko memang kuat. Sekarang tangan itu dipakai untuk menolong.`,
+  s:()=>pantai('senja')+G(204,372,1.24,istana())+kilau(204,220,130)+G(76,410,.86,A('loncat',T(eko('gembira',{a:-72,b:50}))))+G(330,412,.84,A('loncat',`<g transform="scale(-1 1)">${T(tuti('gembira',{plester:1,pasir:1}))}</g>`,'--d:.5s')),a:{ombak:1,camar:.3,lonceng:.7},e:[[.5,'tring']]},
+ {akhir:1,t:'Tangan untuk menolong dan menyayang, bukan untuk memukul.',tanya:['Kenapa Tuti menangis?','Kalau Abang sedang marah, Abang boleh apa?'],ayo:'Tarik napas bersama Ayah, lalu elus tangan Ayah pelan-pelan.',
+  s:()=>pantai('senja')+G(112,396,1.05,T(eko('lega',{a:-34,b:78,g:['','elus','']})))+G(316,398,1.02,T(tuti('lega',{plester:1})))+G(212,150,3.4,A('denyut',hati())),a:{ombak:.9,lonceng:1},e:[[.3,'tring']]}
+ ]},
+{judul:'Payung Merah Kiki',inti:'Mau berbagi',warna:'#7bd0a0',depan:'#1f6a48',dasar:'#1b4a3d',seru:'#ffd95e',
+ sampul:()=>hutan()+hujan(7)+G(150,322,1.12,G(26,-26,1,payung(1.05))+T(hewan('kelinci','tawa',{R:[26,-34],diam:'R'}))),
+ hal:[
+ {t:`Kiki Kelinci punya payung baru. Warnanya merah, besar, dan bulat seperti jamur.\n“Ini payungku!” kata Kiki.`,
+  s:()=>hutan('cerah')+G(196,402,1.3,A('ayun',G(30,-28,1,payung()))+T(hewan('kelinci','gembira',{diam:'R',R:[30,-36]}))),a:{burung:1,angin:.2}},
+ {t:`*Tik… tik… tik…* Hujan turun!\nKiki cepat-cepat membuka payungnya.\n*Hap!* Kiki tidak basah sama sekali.`,
+  s:()=>hutan()+hujan(9)+G(196,402,1.3,G(30,-28,1,payung(1,'muncul',1))+T(hewan('kelinci','tawa',{diam:'R',R:[30,-36],l:[2,-4]}))),a:{hujan:.8},e:[[.15,'hap']]},
+ {t:`Cici Kucing berlari kehujanan.\n“Kiki, boleh aku ikut berteduh?”\n“Tidak boleh! Ini payungku,” kata Kiki.\nCici pergi. Bulunya basah kuyup.`,
+  s:()=>hutan()+G(112,404,1.08,G(-28,-28,1,payung(1,'',1))+T(hewan('kelinci','marah',{diam:'L',L:[-28,-36],R:[46,-48],l:[4,0]})))+G(306,404,1.1,A('ka',A('jalan',T(hewan('kucing','sedih',{baju:'#8d6be0',L:[-44,-62],R:[30,-28],l:[-4,0],basah:1,jalan:1})))))+hujan(9),a:{hujan:1}},
+ {t:`Lalu datang Bubu Beruang.\n*Ha… ha… HACIII!*\n“Kiki, aku kedinginan. Boleh aku ikut?”\n“Tidak boleh!” kata Kiki lagi.`,
+  s:()=>hutan()+G(108,404,1.04,G(-28,-28,1,payung(1,'',1))+T(hewan('kelinci','datar',{diam:'L',L:[-28,-36],R:[34,-28],l:[-4,-1]})))+G(300,406,1.32,A('bersin',T(hewan('beruang','takut',{baju:'#2fa67a',L:[-16,-46],R:[16,-46],basah:1}))))+hujan(10),a:{hujan:1.1}},
+ {t:`Kiki berjalan lagi. Payungnya lebar sekali. Di kanan kosong, di kiri juga kosong.\nTidak ada teman mengobrol.\nKiki merasa sepi.`,
+  s:()=>hutan()+G(200,404,1.02,A('ki',A('jalan',G(26,-28,1,payung(1.5,'',1))+T(hewan('kelinci','sedih',{R:[26,-36],l:[0,4],diam:'R',jalan:1}))),'animation-duration:4s;animation-timing-function:ease-out'))+hujan(10),a:{hujan:1,kodok:.5}},
+ {t:`Tiba-tiba angin bertiup kencang.\n*WUUUSSS!*\nPayung Kiki terbang, lalu tersangkut di pohon. Sekarang Kiki basah kuyup!`,
+  s:()=>hutan()+G(326,402,1.62,A('condong',pohon(0,0,1,'#3f7d5a','#5a9a72')))+G(296,214,1,A('lepas',`<g transform="rotate(24)">${payung(.8)}</g>`))+angin()+G(104,404,1.12,T(hewan('kelinci','kaget',{L:[-44,-112],R:[46,-114],l:[4,-3],basah:1,badan:'gigil'})))+hujan(11),a:{hujan:1.2,angin:1.6},e:[[.4,'wus'],[2.9,'srek']]},
+ {t:`“Tenang, Kiki, kami bantu!”\nBubu menggendong Cici. Cici meraih ke atas, tinggi, tinggi…\n*Dapat!*`,
+  s:()=>hutan()+G(342,402,1.62,pohon(0,0,1,'#3f7d5a','#5a9a72'))+G(286,176,.86,A('ayun',`<g transform="rotate(8)">${payung(.9)}</g>`))+G(262,406,1.1,T(hewan('beruang','tawa',{baju:'#2fa67a',L:[-46,-112],R:[46,-112],l:[0,-4],basah:1}))+G(0,-124,.8,T(hewan('kucing','tawa',{baju:'#8d6be0',L:[-34,-40],R:[30,-138],diam:'R',l:[3,-5]}))))+G(90,404,1.02,T(hewan('kelinci','senyum',{L:[-34,-70],R:[34,-70],l:[4,-4],basah:1})))+hujan(8),a:{hujan:.9},e:[[.9,'hap']]},
+ {t:`“Terima kasih, teman-teman. Maaf, tadi aku tidak mau berbagi,” kata Kiki.\nSekarang mereka berteduh bertiga di bawah satu payung. Hangat dan ramai!`,
+  s:()=>hutan('cerah')+pelangi()+G(203,350,1,payung(1.72))+G(118,404,.98,T(hewan('kucing','gembira',{baju:'#8d6be0'})))+G(290,406,1.08,T(hewan('beruang','lega',{baju:'#2fa67a'})))+G(204,410,.98,T(hewan('kelinci','tawa',{R:[4,-52]})))+hujan(3),a:{hujan:.35,burung:.7,lonceng:.6},e:[[.5,'tring']]},
+ {akhir:1,t:'Kalau berbagi, semua senang dan kita tidak sendirian.',tanya:['Kenapa Kiki merasa sepi?','Mainan apa yang mau Abang pinjamkan ke teman?'],ayo:'Ambil satu camilan, lalu bagi dua dengan Ayah.',
+  s:()=>hutan('cerah')+pelangi()+G(96,402,1.1,A('loncat',T(hewan('kucing','gembira',{baju:'#8d6be0',L:[-46,-96],R:[42,-56]})),'--d:.3s'))+G(304,404,1.2,A('loncat',T(hewan('beruang','gembira',{baju:'#2fa67a',L:[-40,-56],R:[46,-96]})),'--d:.6s'))+G(200,408,1.15,A('loncat',T(hewan('kelinci','tawa',{L:[-44,-60],R:[44,-60]})))),a:{burung:1,lonceng:1},e:[[.3,'tring']]}
+ ]},
+{judul:'Gaga dan Pot Bunga',inti:'Berani jujur',warna:'#8fb8ea',depan:'#2f8a45',dasar:'#6e2a22',seru:'#ffd977',
+ sampul:()=>halaman()+G(246,318,.95,tanaman2())+G(112,322,1.18,T(hewan('gajah','senyum',{baju:'#ffd23f',bel:'naik',l:[4,0]}))),
+ hal:[
+ {t:`Gaga si gajah kecil punya bola merah.\nPagi itu Gaga bermain di halaman.\n*Duk… duk… duk!*`,
+  s:()=>halaman()+G(312,402,1.2,bayang(20)+A('pantul',bola()))+G(168,402,1.34,T(hewan('gajah','gembira',{baju:'#ffd23f',L:[-58,-58],R:[56,-54],bel:'naik'}))),a:{burung:1},e:[[.8,'duk'],[1.6,'duk'],[2.4,'duk'],[3.2,'duk']]},
+ {t:`Ibu punya bunga kesayangan di dalam pot.\n“Gaga, main bolanya jauh dari pot bunga, ya.”\n“Iya, Bu!” kata Gaga.`,
+  s:()=>halaman()+G(354,394,.92,tanaman2())+G(222,404,1.26,T(hewan('gajah','bicara',{baju:'#e8709a',ibu:1,R:[52,-46],L:[-38,-34],l:[-4,2]})))+G(76,406,.98,G(36,0,.8,bola())+T(hewan('gajah','senyum',{baju:'#ffd23f',l:[4,-2]}))),a:{burung:1}},
+ {t:`Gaga lupa. Ia menendang bola keras-keras.\nBola terbang tinggi, dan…\n*PRAAANG!*\nPot bunga Ibu pecah!`,
+  s:()=>halaman()+G(308,396,1.08,pecahan(1.66)+A('hilang',tanaman2(),'--d:1.640s'))+G(308,398,1,A('tendang',bola()))+debu(308,388,1.66,'#ffe3d0',9,58)+G(94,404,1.2,T(hewan('gajah','kaget',{baju:'#ffd23f',L:[-58,-62],R:[58,-62],l:[4,0]}))),a:{burung:.5},e:[[.55,'duk'],[1.64,'prang']],g:1.64},
+ {t:`Gaga takut. Cepat-cepat ia bersembunyi di balik pohon.\n“Semoga Ibu tidak tahu,” bisiknya.\nTetapi pohonnya kecil, dan badan Gaga besar!`,
+  s:()=>halaman()+G(312,398,.98,pecahan(0,1))+G(146,398,1.3,T(hewan('gajah','takut',{baju:'#ffd23f',L:[-24,-40],R:[24,-40],l:[5,0],badan:'gigil'})))+G(146,410,1,A('ayun',`<path d="M-15 2Q-9-8-8-190H8Q9-8 15 2z" fill="${warna('#8a5a3c')}"/>`+G(0,-140,1,daun('#2f7050',1.05)+daun('#4fa548',.94)+'<g fill="#8fd464" opacity=".85"><circle cx="-26" cy="-122" r="15"/><circle cx="10" cy="-134" r="16"/><circle cx="26" cy="-106" r="10"/></g>'))),a:{burung:.4,angin:.5}},
+ {t:`Ibu datang. “Siapa yang memecahkan pot ini?”\n“Mmm… angin, Bu,” kata Gaga.\nItu tidak benar. Perut Gaga langsung terasa tidak enak.`,
+  s:()=>halaman()+G(338,408,.74,pecahan(0,1))+G(232,400,1.28,A('ka',T(hewan('gajah','sedih',{baju:'#e8709a',ibu:1,L:[-48,-58],R:[44,-34],l:[-4,2]}))))+G(82,406,1.06,T(hewan('gajah','takut',{baju:'#ffd23f',L:[-10,-30],R:[12,-28],l:[-5,1]}))+G(38,-128,1,A('tetes','<path d="M0-8Q9 6 0 10T0-8z" fill="#7fd6ff" stroke="#2c2f4a" stroke-width="2.500"/>'))),a:{burung:.4,angin:.4}},
+ {t:`Ibu menyapu pecahan pot sendirian.\nGaga melihat dari jauh. Hatinya berat, berat sekali…\nseperti memikul *batu besar!*`,
+  s:()=>halaman()+G(326,382,.72,pecahan(0,1))+G(290,372,.98,T(hewan('gajah','sedih',{baju:'#e8709a',ibu:1,L:[-20,-46],R:[34,-44],diam:'LR',l:[3,4]}))+G(30,-44,1,A('sapu',`<path class="g" d="M0-46V34" style="stroke-width:7;stroke:#7a4a35"/>`+jalur('M-10 26H10L20 50H-20z','#f0c04a'))))+G(124,406,1.22,T(hewan('gajah','sedih',{baju:'#ffd23f',L:[-32,-20],R:[32,-20],l:[0,4]}))+G(0,-126,1,A('jatuh',batu(),'--d:.5s')+debu(0,-120,1.05,'#e8e6f5',9,64))),a:{angin:.7},g:1.05,e:[[1.05,'bruk'],[1.42,'duk']]},
+ {t:`“Bu… bukan angin. Gaga yang memecahkannya. Maaf, Bu.”\n*Plong!* Batu di hati Gaga hilang.\nIbu memeluk Gaga. “Terima kasih sudah jujur, Nak.”`,
+  s:()=>halaman()+G(238,402,1.44,T(hewan('gajah','lega',{baju:'#e8709a',ibu:1,diam:'L',L:[-62,-34],R:[40,-34]})))+G(146,408,1.12,T(hewan('gajah','lega',{baju:'#ffd23f',R:[44,-52]})))+G(140,282,1,A('gelinding',batu()))+hatihati(196,182),a:{burung:.7,lonceng:.7},e:[[1,'plong']]},
+ {t:`Lalu Gaga dan Ibu menanam bunga lagi di pot baru.\nGaga menyiramnya dengan belalai.\n*Crooot!*\nBunganya tumbuh cantik sekali.`,
+  s:()=>halaman()+G(208,402,1.02,pot('#4d9bff')+G(0,-46,1.25,A('tumbuh',tanaman())))+kilau(208,280,70)+G(76,406,1.04,T(hewan('gajah','gembira',{baju:'#ffd23f',bel:'naik',diam:'LR',L:[-38,-34]})))+`<path class="semprot" d="M132 300Q162 240 206 290M132 300Q172 254 218 298M132 300Q156 250 194 300" fill="none" stroke="#7fd6ff" stroke-width="7" stroke-linecap="round"/>`+G(330,406,1.16,T(hewan('gajah','gembira',{baju:'#e8709a',ibu:1,L:[-56,-62],R:[56,-62]}))),a:{burung:1,lonceng:.6},e:[[.3,'croot'],[2,'tring']]},
+ {akhir:1,t:'Berani berkata jujur, walaupun kita berbuat salah.',tanya:['Siapa yang sebenarnya memecahkan pot?','Kenapa hati Gaga jadi ringan lagi?'],ayo:'Peluk Ayah, lalu ceritakan satu kejadian hari ini dengan jujur.',
+  s:()=>halaman()+G(256,402,1.5,T(hewan('gajah','lega',{baju:'#e8709a',ibu:1,diam:'L',L:[-60,-34],R:[36,-34]})))+G(156,408,1.2,T(hewan('gajah','gembira',{baju:'#ffd23f',R:[44,-52]})))+G(200,130,2.6,A('denyut',hati())),a:{burung:1,lonceng:1},e:[[.3,'tring']]}
+ ]},
+{judul:'Heli Tidak Mau Tidur',inti:'Tidur tepat waktu',warna:'#6a7cf0',depan:'#1c2f5e',dasar:'#14173c',seru:'#ffe58a',
+ sampul:()=>malam()+bulan(238,92,26)+G(146,214,1.1,A('kejar',T(heli('tawa')))),
+ hal:[
+ {t:`Langit sudah gelap. Bulan sudah naik.\nSemua kendaraan pulang ke garasi.\nHeli si helikopter kecil juga harus tidur.`,
+  s:()=>malam()+bulan(330,78,32)+G(168,150,.94,A('kejar',T(heli('senyum',{l:[2,3]}))))+garasi(),polos:1,a:{jangkrik:1,rotor:.4}},
+ {t:`Bus sudah tidur. *Ngrooook…*\nPemadam sudah tidur. *Fiuuu…*\n“Aku tidak mau tidur!” kata Heli. “Aku mau terbang terus!”`,
+  s:()=>malam()+bulan(330,78,32)+G(172,154,1.02,A('kejar',T(heli('marah',{l:[1,3],t:'.12s'}))))+garasi(1),polos:1,a:{jangkrik:1,rotor:.5}},
+ {t:`*Tek-tek-tek-tek!*\nHeli terbang tinggi sekali. Ia bermain kejar-kejaran dengan bintang.\n“Ayo, tangkap aku!”`,
+  s:()=>langit('#0a0e30','#221f63','#4a3f94')+bintangkecil(44)+bulan(78,86,34)+G(318,132,1,A('kejar',bintang(48)+muka('gembira',{y:-2,s:.62,j:14}),'animation-delay:-2s'))+G(166,266,1.2,A('kejar',T(heli('gembira',{t:'.12s'}))))+awan(70,410,1.3,'#4a4a94',.9,3)+awan(320,430,1.5,'#5a58a8',.9,14),polos:1,a:{angin:.6,rotor:.7,lonceng:.4},e:[[.4,'tring']]},
+ {t:`Lama-lama mata Heli berat.\n*Huaaahm…*\nBaling-balingnya berputar pelan. Terbangnya miring ke kiri, miring ke kanan…`,
+  s:()=>malam()+bulan(326,84,34)+G(196,232,1.22,A('oleng',T(heli('uap',{t:'.6s'})))),a:{jangkrik:.8,rotor:.35}},
+ {t:`*Bruk!* Untung ada tumpukan jerami yang empuk.\n“Aduh, kepalaku pusing,” kata Heli. Matanya sudah hampir tertutup.`,
+  s:()=>malam()+bulan(326,84,34)+G(198,404,1.3,jerami())+G(202,276,1.06,A('jatuh',`<g transform="rotate(-9)">${T(heli('kantuk',{t:'2.4s',l:[0,2]}))}</g>`,'--d:.7s'))+debu(200,322,1.25,'#ffe28a',11,96)+G(214,178,1,ulang(4,i=>`<g class="putar" style="--t:4s;animation-delay:-${i}s"><g transform="translate(66 0)">${bintang(10)}</g></g>`)),a:{jangkrik:1,kodok:.4},g:1.25,e:[[1.25,'bruk']]},
+ {t:`Bulan tersenyum dari langit.\n“Heli, semua badan butuh tidur. Waktu tidur, tenagamu diisi lagi. Besok kamu bisa terbang lebih tinggi.”`,
+  s:()=>malam(1)+bulan(262,122,74,'bicara')+G(134,408,1.02,jerami())+G(136,308,.94,`<g transform="rotate(-6)">${T(heli('kantuk',{t:'0s',l:[3,-3]}))}</g>`)+kunang(6),a:{jangkrik:.9,lonceng:.6}},
+ {t:`Heli pulang ke garasinya yang hangat.\nIa membersihkan badan, membaca doa, lalu menutup mata.\n*Ngrooook… fiuuu…*`,
+  s:()=>kamarHeli()+G(196,312,1.24,T(heli('tidur',{t:'0s',topi:1,g:'selimut'})))+selimut()+zzz(296,196),polos:1,a:{jangkrik:.55,lonceng:.5}},
+ {t:`Di dalam mimpi, Heli terbang melewati awan yang empuk seperti bantal.\nBesok pagi Heli akan bangun dengan segar.\nSelamat tidur, Heli. Selamat tidur, Abang Hafiz.`,
+  s:()=>langit('#2b2a78','#6a55b8','#c58fd0')+bintangkecil(30)+bulan(322,84,32)+ulang(4,i=>G(44+i*82,0,1,A('ayun',`<path d="M0-300V${70+i%2*46}" stroke="#fff" stroke-width="2.500" opacity=".6"/>`+G(0,88+i%2*46,1,bintang(17)),`animation-delay:-${i}s`)))+awan(66,398,1.5,'#a88fe0',.8,4)+awan(330,408,1.5,'#a88fe0',.8,12)+G(200,300,1.06,A('apung',G(8,76,2.05,`<path d="M-70 30a26 26 0 0 1 2-52 40 40 0 0 1 74-12 30 30 0 0 1 46 18 24 24 0 0 1 16 46z" fill="${warna('#ffffff')}"/>`)+T(heli('tidur',{t:'3s',topi:1})),'animation-duration:5s'))+zzz(290,196),polos:1,a:{lonceng:.9,jangkrik:.3}},
+ {akhir:1,t:'Tidur tepat waktu membuat badan kuat dan segar.',tanya:['Kenapa Heli terbangnya jadi miring?','Apa saja yang kita lakukan sebelum tidur?'],ayo:'Membaca doa tidur bersama Ayah, lalu menutup mata.',
+  s:()=>malam()+bulan(200,112,52,'lega')+garasi(1)+kunang(5),polos:1,a:{jangkrik:.8,lonceng:.7}}
+ ]}
+];
+function naikAsap(){return ulang(3,i=>G(i*26-26,0,1,A('naiki',bulat(0,0,11,'#fff')+bulat(9,-6,8,'#fff'),`--d:${i*.5}s`)))}
+function pelangi(){return ['#ff6a5e','#ffb04d','#ffe15a','#6fd17a','#5cb8f5','#a98bff'].map((w,i)=>`<circle cx="200" cy="330" r="${262-i*13}" fill="none" stroke="${w}" stroke-width="13.500" opacity=".55"/>`).join('')+`<path d="M-900 318Q200 300 1300 322V1300H-900z" fill="#63b557"/>`+rumputan(334,'#4a9a42')}
+function tanaman2(){return bayang(34)+G(0,-46,1.25,tanaman())+pot()}
+function kamarHeli(){return `<rect x="-900" y="-900" width="2200" height="2200" fill="#3a3270"/>`+ulang(16,i=>`<path d="M${-300+i*62}-900V372" stroke="#453c80" stroke-width="5"/>`)+kotak(38,52,124,116,12,'#171c4c')+bulan(116,96,20)+bintangkecil2()+'<path class="g" d="M100 52V168M38 110H162" style="stroke:#e9a25a;stroke-width:7"/><rect x="38" y="52" width="124" height="116" rx="12" fill="none" stroke="#e9a25a" stroke-width="8"/>'+
+  G(330,0,1,`<path d="M0-400V70" class="g"/><circle cy="112" r="120" fill="${sinar('#ffd977')}" opacity=".7"/>`)+G(330,0,1,jalur('M-30 104Q-26 68 0 68T30 104z','#ff8a5c')+`<ellipse cx="0" cy="105" rx="14" ry="6" fill="#fff3b8" class="k"/>`)+`<rect x="-900" y="372" width="2200" height="900" fill="#2b2558"/><ellipse cx="200" cy="400" rx="176" ry="24" fill="#5a4a9c"/>`+kotak(36,372,20,34,6,'#b9773a')+kotak(344,372,20,34,6,'#b9773a')+kotak(24,336,352,44,16,'#e9a25a')+kotak(22,250,30,130,13,'#c67a38')+kotak(48,302,118,44,20,'#fff')}
+function bintangkecil2(){return [[58,72],[70,140],[142,146],[62,104]].map(([x,y],i)=>A('kerlip',bulat(x,y,2.4,'#fff'),`--d:${i*.5}s`)).join('')}
+function selimut(){return A('',jalur('M106 372V346Q150 318 208 336T376 326V372z','#4d7cff')+`<path d="M108 352Q152 326 208 344T374 334" stroke="#fff" stroke-width="9" fill="none"/>`+[[150,356],[210,362],[270,354],[330,354]].map(([x,y])=>G(x,y,1,bintang(8,'#ffd93b',''))).join(''))}
+
+/* =====================================================================
+   3. SUARA SUASANA. Dibuat langsung oleh HP, tanpa berkas dan tanpa suara orang.
+   ===================================================================== */
+let AC=null,induk=null,bising=null,sunyi=false;
+const lapis={};let campur={},jadwal=[];
+try{sunyi=localStorage.getItem('dongeng-sunyi')==='1'}catch(e){}
+function siapkan(ac){
+  const n=ac.sampleRate*5,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let a=0,c=0,e=0;       // derau merah muda
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;a=.99765*a+w*.099;c=.963*c+w*.2965;e=.57*e+w*1.0527;d[i]=(a+c+e+w*.1848)*.16}
+  const m=ac.sampleRate*.25|0;for(let i=0;i<m;i++){const k=i/m;d[i]=d[i]*Math.sqrt(k)+d[n-m+i]*Math.sqrt(1-k)}  // sambungan halus
+  bising=b;bising.akhir=(n-m)/ac.sampleRate;
+  const kom=ac.createDynamicsCompressor();kom.threshold.value=-14;kom.ratio.value=5;
+  induk=ac.createGain();induk.gain.value=sunyi?0:.85;induk.connect(kom);kom.connect(ac.destination)}
+function mulaiSuara(){
+  if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return;try{AC=new K;siapkan(AC)}catch(e){AC=null;return}}
+  if(AC.state!=='running')AC.resume().catch(()=>{})}
+const saring=(t,f,q=.7)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x};
+const besar=v=>{const g=AC.createGain();g.gain.value=v;return g};
+const rangkai=(...n)=>{n.reduce((a,b)=>(a.connect(b),b));return n[n.length-1]};
+function derau(laju=1){const s=AC.createBufferSource();s.buffer=bising;s.loop=true;s.loopEnd=bising.akhir;s.playbackRate.value=laju;s.start(0,Math.random()*4);return s}
+function goyang(param,f,dalam){const o=AC.createOscillator();o.frequency.value=f;rangkai(o,besar(dalam)).connect(param);o.start()}
+/* suara yang terus mengalir */
+const ALIR={
+  ombak(k){[[.105,520,.2],[.071,900,.12]].forEach(([f,h,v],i)=>{const s=saring('lowpass',h),g=besar(v);goyang(g.gain,f,v*.75);goyang(s.frequency,f,h*.55);rangkai(derau(1-i*.12),s,g,k)});
+    const b=besar(.04);goyang(b.gain,.105,.036);rangkai(derau(1.1),saring('highpass',2600),b,k)},
+  angin(k){const s=saring('bandpass',420,1.6),g=besar(.5);goyang(s.frequency,.13,190);goyang(s.frequency,.31,70);goyang(g.gain,.09,.26);rangkai(derau(.9),s,g,k)},
+  hujan(k){rangkai(derau(1.25),saring('highpass',1300),saring('lowpass',7800),besar(.32),k);const g=besar(.15);goyang(g.gain,.17,.05);rangkai(derau(.8),saring('lowpass',420),g,k)},
+  jangkrik(k){[[4300,2.7,.05,0],[4720,3.4,.032,1.1]].forEach(([f,p,v,geser])=>{const n=AC.sampleRate*p|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+      for(const awal of[.1,.75,1.4+geser*.3])for(let j=0;j<5;j++){const a=(awal+j*.052)*AC.sampleRate|0,l=.036*AC.sampleRate|0;for(let i=0;i<l&&a+i<n;i++)d[a+i]=Math.sin(i/AC.sampleRate*6.2832*f)*Math.sin(Math.PI*i/l)}
+      const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.start(AC.currentTime+geser);rangkai(s,besar(v),k)});rangkai(derau(.7),saring('lowpass',260),besar(.16),k)},
+  rotor(k){const g=besar(.22);goyang(g.gain,10.5,.2);rangkai(derau(.8),saring('lowpass',340),g,k)}
+};
+/* suara yang muncul sesekali: [jeda paling cepat, paling lama, bunyinya] */
+const nada=(k,t,f0,f1,lama,v,jenis='sine')=>{const o=AC.createOscillator(),g=AC.createGain();o.type=jenis;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+lama);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,lama*.25));g.gain.exponentialRampToValueAtTime(.0001,t+lama);o.connect(g);g.connect(k);o.start(t);o.stop(t+lama+.05)};
+const desis=(k,t,lama,jenis,f0,f1,v,q=.8,naik=.02)=>{const s=derau(),x=saring(jenis,f0,q),g=besar(0);x.frequency.setValueAtTime(f0,t);x.frequency.exponentialRampToValueAtTime(f1,t+lama);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+naik);g.gain.exponentialRampToValueAtTime(.0001,t+lama);rangkai(s,x,g,k);s.stop(t+lama+.1)};
+const acak=(a,b)=>a+Math.random()*(b-a),TANGGA=[523.25,587.33,659.25,783.99,880,1046.5];
+let nadaKe=2;
+const SESEKALI={
+  burung:[.9,3.2,(k,t)=>{const f=acak(2300,3500),n=2+Math.random()*4|0,p=acak(.1,.17);for(let i=0;i<n;i++)nada(k,t+i*p,f*(i%2?1.15:.95),f*(i%2?.9:1.25),p*.7,.13)}],
+  camar:[5,11,(k,t)=>{const x=saring('bandpass',1500,1.1);x.connect(k);for(let i=0;i<3;i++){nada(x,t+i*.42,1050,1500,.13,.2,'sawtooth');nada(x,t+.12+i*.42,1500,820,.24,.22,'sawtooth')}}],
+  hujan:[.1,.42,(k,t)=>nada(k,t,acak(900,2200),acak(500,900),.06,.035)],
+  kodok:[2.4,5.5,(k,t)=>{const x=saring('bandpass',620,2.2);x.connect(k);for(let j=0;j<2;j++)for(let i=0;i<7;i++)nada(x,t+j*.5+i*.034,150,118,.03,.5,'sawtooth')}],
+  lonceng:[.75,1.7,(k,t)=>{nadaKe=Math.max(0,Math.min(5,nadaKe+(Math.random()*5|0)-2));const f=TANGGA[nadaKe];nada(k,t,f,f,2.4,.075);nada(k,t,f*2.005,f*2,1.1,.022);if(Math.random()<.3)nada(k,t,f/2,f/2,2.8,.06)}]
+};
+function lapisan(n){if(!lapis[n]){const g=besar(0);g.connect(induk);lapis[n]={g,nanti:AC.currentTime+acak(.3,1.2)};ALIR[n]?.(g)}return lapis[n]}
+function suasana(c){campur=c;if(!AC)return;for(const n in c)lapisan(n);
+  for(const n in lapis){const p=lapis[n].g.gain,t=AC.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(c[n]||0,t,.55)}}
+setInterval(()=>{if(!AC||AC.state!=='running'||document.hidden)return;const t=AC.currentTime;
+  for(const n in SESEKALI)if(campur[n]&&lapis[n]&&t>=lapis[n].nanti){const[a,b,f]=SESEKALI[n];f(lapis[n].g,t+.03);lapis[n].nanti=t+acak(a,b)}},90);
+/* bunyi kejadian di dalam cerita */
+const BUNYI={
+  keruk:(k,t)=>{desis(k,t,.55,'bandpass',900,2600,.5,.9,.16);nada(k,t+.5,170,90,.14,.3)},
+  roboh:(k,t)=>{desis(k,t,1.1,'lowpass',1800,220,.65,.7,.05);nada(k,t+.05,120,45,.45,.5);nada(k,t+.35,95,42,.4,.5)},
+  plak:(k,t)=>{desis(k,t,.12,'bandpass',1700,700,.9,.7,.004);nada(k,t,260,80,.2,.7);nada(k,t+.02,610,560,.45,.08,'triangle')},
+  tring:(k,t)=>[1046.5,1318.5,1568,2093].forEach((f,i)=>nada(k,t+i*.085,f,f,.9,.1)),
+  hap:(k,t)=>{desis(k,t,.2,'bandpass',500,2200,.6,.8,.07);nada(k,t+.12,240,480,.13,.35)},
+  wus:(k,t)=>{desis(k,t,2.3,'bandpass',300,1100,1.3,1.4,1)},
+  srek:(k,t)=>{for(let i=0;i<4;i++)desis(k,t+i*.09,.12,'highpass',2600,3600,.55,.7,.02)},
+  duk:(k,t)=>{nada(k,t,190,75,.17,.55);desis(k,t,.05,'lowpass',900,300,.25)},
+  prang:(k,t)=>{desis(k,t,.22,'highpass',2400,4200,.6,.7,.003);[1870,2540,3130,3890,4620].forEach((f,i)=>nada(k,t+i*.028,f,f*.985,.32,.13,'triangle'));for(let i=0;i<5;i++)nada(k,t+.25+i*.09,acak(2100,4200),acak(2000,3900),.09,.09,'triangle')},
+  bruk:(k,t)=>{nada(k,t,130,48,.32,.8);desis(k,t,.45,'lowpass',1300,260,.6,.7,.01)},
+  plong:(k,t)=>{nada(k,t,280,900,.28,.28);[784,1046.5,1318.5].forEach((f,i)=>nada(k,t+.3+i*.1,f,f,1,.09))},
+  croot:(k,t)=>{desis(k,t,1.5,'bandpass',1500,3200,.9,1,.12);for(let i=0;i<8;i++)nada(k,t+.3+i*.15,acak(700,1300),acak(1300,2000),.07,.06)},
+  hop:(k,t)=>nada(k,t,330,640,.13,.26)
+};
+function bunyikan(n,dt=0){if(AC&&AC.state==='running'&&BUNYI[n])BUNYI[n](induk,AC.currentTime+dt+.02)}
+
+/* =====================================================================
+   4. BUKU
+   ===================================================================== */
+const el=i=>document.getElementById(i),gambar=el('gambar'),isi=el('isi');
+let buku=null,h=0;const LAMPU=['#ffd95e','#ff8a80','#8fe0c0','#9cc4ff'];
+const PANAH='<svg viewBox="0 0 24 24"><path d="M8.500 4.500L17 12l-8.500 7.500" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  RAK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20.500h18M5 17V5h4v12zM9 17V7h4v10zM14.300 7.200l3.700-1.200L21 16.200 17.300 17.400z"/></svg>';
+{const Y=x=>28-20*Math.sin(x/400*2*Math.PI+2.6);
+el('kamar').innerHTML=`<path d="M0 ${Y(0)}${ulang(100,i=>`L${(i+1)*20} ${Y((i+1)*20).toFixed(1)}`)}" fill="none" stroke="#16133a" stroke-width="4"/>`+ulang(50,i=>G(16+i*41,Y(16+i*41),1,`<g class="ayun" style="animation-delay:-${i*.7}s"><rect x="-4" y="-2" width="8" height="9" rx="2" fill="#16133a"/>`+A('kerlip',`<circle cy="17" r="30" fill="${sinar(LAMPU[i%4])}"/>`,`--d:${i*.45%2.6}s`)+`<path d="M0 5Q10 12 7 20 0 27-7 20-10 12 0 5z" fill="${LAMPU[i%4]}"/><circle cx="-2" cy="14" r="2" fill="#fff" opacity=".8"/></g>`))}
+sinar('#ffffff');
+el('buku').innerHTML=DONGENG.map((d,i)=>`<li style="--n:${i}"><button class="b" data-buku="${i}" style="--w:${d.warna}" aria-label="${d.judul}. Pelajaran: ${d.inti}"><svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${halus(d.sampul())}</svg><strong style="color:#fff;-webkit-text-stroke-color:${d.dasar}">${d.judul}</strong></button><span class="papan" aria-hidden="true">${d.inti}</span></li>`).join('');
+
+const aman=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*(.+?)\*/g,'<b>$1</b>');
+function lukis(p,baru,kiri){
+  jadwal.forEach(clearTimeout);jadwal=(p.e||[]).map(([d,n])=>setTimeout(()=>bunyikan(n),d*1000));
+  const lama=[...gambar.children],s=`<svg class="ad${baru?' baru':''}" style="--bx:${kiri?'15%':'85%'}" viewBox="0 0 400 440" preserveAspectRatio="xMidYMid meet" overflow="visible" aria-hidden="true"><g class="${baru?'kamMasuk':''}"><g class="${p.g?'guncang':''}" style="--gd:${p.g||0}s"><g class="kamera">${halus(p.s()+(p.polos?'':bingkai(DONGENG[buku].depan,.86)))}</g></g></g></svg>`;
+  gambar.insertAdjacentHTML('beforeend',s);const n=gambar.lastElementChild;
+  if(!baru)lama.forEach(x=>x.remove());else{const buang=()=>lama.forEach(x=>x.remove());n.addEventListener('animationend',e=>{if(e.target===n)buang()});setTimeout(buang,1000)}}
+function buka(kiri){
+  const d=DONGENG[buku],p=d.hal[h],akhir=h===d.hal.length-1;
+  lukis(p,true,kiri);suasana(p.a);
+  isi.innerHTML=p.akhir?`<h2>${aman(p.t)}</h2><div><h3>Tanya Abang Hafiz</h3><ul>${p.tanya.map(x=>`<li>${aman(x)}</li>`).join('')}</ul></div><p class="ayo"><strong style="font-weight:800">Ayo lakukan:</strong> ${aman(p.ayo)}</p>`:p.t.split('\n').map(x=>`<p>${aman(x)}</p>`).join('');
+  isi.classList.toggle('akhir',!!p.akhir);isi.classList.remove('ganti');void isi.offsetWidth;isi.classList.add('ganti');
+  el('mundur').classList.toggle('off',h===0);el('maju').innerHTML=akhir?RAK:PANAH;el('maju').setAttribute('aria-label',akhir?'Selesai, kembali ke rak buku':'Halaman berikutnya');
+  el('titik').innerHTML=d.hal.map((_,i)=>`<i class="${i===h?'on':''}"></i>`).join('')}
+/* mengukur kelancaran: kalau di bawah 26 gambar per detik, pakai gerak ringan */
+function ukur(){if(document.body.classList.contains('ringan'))return;let n=0,t0=0;const f=t=>{if(buku===null||document.hidden)return;if(!t0)t0=t;n++;if(t-t0<1600)return requestAnimationFrame(f);if(n/((t-t0)/1000)<26)document.body.classList.add('ringan')};setTimeout(()=>requestAnimationFrame(f),2300)}
+function langkah(n){if(buku===null)return;mulaiSuara();const t=h+n;if(t<0)return;if(t>=DONGENG[buku].hal.length)return tutup();h=t;buka(n<0)}
+function mulai(i){mulaiSuara();buku=i;h=0;const d=DONGENG[i],c=el('cerita');c.style.setProperty('--dasar',d.dasar);c.style.setProperty('--seru',d.seru);
+  document.querySelector('meta[name=theme-color]').content=d.dasar;el('rak').hidden=true;c.hidden=false;buka();jaga();ukur()}
+function tutup(){buku=null;jadwal.forEach(clearTimeout);suasana({});gambar.innerHTML='';el('cerita').hidden=true;el('rak').hidden=false;document.querySelector('meta[name=theme-color]').content='#2a2358';lepasJaga()}
+
+/* layar HP tidak mati selama buku terbuka, supaya Ayah bisa membaca pelan */
+let kunci=null;
+async function jaga(){try{if(!kunci&&navigator.wakeLock){kunci=await navigator.wakeLock.request('screen');kunci.addEventListener('release',()=>{kunci=null});if(buku===null)lepasJaga()}}catch(e){kunci=null}}
+function lepasJaga(){kunci?.release().catch(()=>{});kunci=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){AC?.suspend().catch(()=>{})}else{if(AC&&buku!==null)AC.resume().catch(()=>{});if(buku!==null)jaga()}});
+
+el('buku').addEventListener('click',e=>{const b=e.target.closest('[data-buku]');if(b)mulai(+b.dataset.buku)});
+el('maju').addEventListener('click',()=>langkah(1));el('mundur').addEventListener('click',()=>langkah(-1));el('tutup').addEventListener('click',tutup);
+addEventListener('keydown',e=>{if(buku===null)return;if(e.key==='ArrowRight')langkah(1);else if(e.key==='ArrowLeft')langkah(-1);else if(e.key==='Escape')tutup()});
+function gambarMute(){el('mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="#fff"/>${sunyi?'<path d="M15.500 9.500l5 5M20.500 9.500l-5 5"/>':'<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'}</svg>`;el('mute').setAttribute('aria-label',sunyi?'Nyalakan suara':'Matikan suara')}
+el('mute').addEventListener('click',()=>{sunyi=!sunyi;try{localStorage.setItem('dongeng-sunyi',sunyi?'1':'0')}catch(e){}mulaiSuara();if(induk)induk.gain.setTargetAtTime(sunyi?0:.85,AC.currentTime,.1);gambarMute()});
+gambarMute();
+
+/* geser gambar = ganti halaman; sentuh gambar = kejadiannya diulang, atau tokohnya melompat */
+let x0=null,y0=0;
+gambar.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
+gambar.addEventListener('pointercancel',()=>{x0=null});
+gambar.addEventListener('pointerup',e=>{if(x0===null||buku===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)return langkah(dx<0?1:-1);
+  if(Math.hypot(dx,dy)>14)return;mulaiSuara();const p=DONGENG[buku].hal[h],t=e.target.closest?.('.tk');
+  if(p.e&&!p.akhir)return lukis(p,false);
+  if(t){bunyikan('hop');t.firstElementChild.animate?.([{transform:'none'},{transform:'scale(1.1,.88)',offset:.15},{transform:'translateY(-30px) scale(.95,1.06)',offset:.45},{transform:'scale(1.07,.92)',offset:.8},{transform:'none'}],{duration:620,easing:'ease-in-out'})}});
+}
+</script>
+</body>
+</html>
